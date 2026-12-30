@@ -1,0 +1,2 @@
+path	bytes
+sphinx-doc__sphinx-8627/sphinx-doc__sphinx-8627.traj	998885738
