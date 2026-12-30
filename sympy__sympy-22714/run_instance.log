@@ -1,0 +1,45 @@
+2025-05-14 14:25:10,760 - INFO - Creating container for sympy__sympy-22714...
+2025-05-14 14:25:10,817 - INFO - Container for sympy__sympy-22714 created: ed269a42ee69d86aa243df1959182bc3c18719c6bfe8838ce5fc5285ce245de4
+2025-05-14 14:25:10,983 - INFO - Container for sympy__sympy-22714 started: ed269a42ee69d86aa243df1959182bc3c18719c6bfe8838ce5fc5285ce245de4
+2025-05-14 14:25:10,983 - INFO - Intermediate patch for sympy__sympy-22714 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-22714/patch.diff, now applying to container...
+2025-05-14 14:25:11,084 - INFO - >>>>> Applied Patch:
+Checking patch sympy/geometry/point.py...
+Applied patch sympy/geometry/point.py cleanly.
+
+2025-05-14 14:25:13,077 - INFO - Git diff before:
+diff --git a/sympy/geometry/point.py b/sympy/geometry/point.py
+index 73c20334d0..73e50ffae3 100644
+--- a/sympy/geometry/point.py
++++ b/sympy/geometry/point.py
+@@ -152,7 +152,7 @@ def __new__(cls, *args, **kwargs):
+                         'warn' or 'ignore'.'''))
+         if any(coords[dim:]):
+             raise ValueError('Nonzero coordinates cannot be removed.')
+-        if any(a.is_number and im(a) for a in coords):
++        if any(a.is_number and im(a, evaluate=True) for a in coords):
+             raise ValueError('Imaginary coordinates are not permitted.')
+         if not all(isinstance(a, Expr) for a in coords):
+             raise TypeError('Coordinates must be valid SymPy expressions.')
+2025-05-14 14:25:13,078 - INFO - Eval script for sympy__sympy-22714 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-22714/eval.sh; copying to container...
+2025-05-14 14:25:20,753 - INFO - Test runtime: 7.63 seconds
+2025-05-14 14:25:20,753 - INFO - Test output for sympy__sympy-22714 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-22714/test_output.txt
+2025-05-14 14:25:20,795 - INFO - Git diff after:
+diff --git a/sympy/geometry/point.py b/sympy/geometry/point.py
+index 73c20334d0..73e50ffae3 100644
+--- a/sympy/geometry/point.py
++++ b/sympy/geometry/point.py
+@@ -152,7 +152,7 @@ def __new__(cls, *args, **kwargs):
+                         'warn' or 'ignore'.'''))
+         if any(coords[dim:]):
+             raise ValueError('Nonzero coordinates cannot be removed.')
+-        if any(a.is_number and im(a) for a in coords):
++        if any(a.is_number and im(a, evaluate=True) for a in coords):
+             raise ValueError('Imaginary coordinates are not permitted.')
+         if not all(isinstance(a, Expr) for a in coords):
+             raise TypeError('Coordinates must be valid SymPy expressions.')
+2025-05-14 14:25:20,796 - INFO - Grading answer for sympy__sympy-22714...
+2025-05-14 14:25:20,796 - INFO - report: {'sympy__sympy-22714': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_issue_22684'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_point', 'test_point3D', 'test_Point2D', 'test_issue_9214', 'test_issue_11617', 'test_transform', 'test_concyclic_doctest_bug', 'test_arguments', 'test_unit', 'test_dot', 'test__normalize_dimension'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for sympy__sympy-22714: resolved: True
+2025-05-14 14:25:20,796 - INFO - Attempting to stop container sweb.eval.sympy__sympy-22714.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:25:35,931 - INFO - Attempting to remove container sweb.eval.sympy__sympy-22714.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:25:35,968 - INFO - Container sweb.eval.sympy__sympy-22714.250226_0523_ebony_loon_eval_250514 removed.

@@ -1,0 +1,89 @@
+2025-05-14 14:24:47,639 - INFO - Creating container for sympy__sympy-21612...
+2025-05-14 14:24:47,690 - INFO - Container for sympy__sympy-21612 created: 85f4082aef8fcfff687402ac2790e4e4f9fe1326a1215a91520dac4b3f8b9e19
+2025-05-14 14:24:47,849 - INFO - Container for sympy__sympy-21612 started: 85f4082aef8fcfff687402ac2790e4e4f9fe1326a1215a91520dac4b3f8b9e19
+2025-05-14 14:24:47,849 - INFO - Intermediate patch for sympy__sympy-21612 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-21612/patch.diff, now applying to container...
+2025-05-14 14:24:47,961 - INFO - >>>>> Applied Patch:
+Checking patch sympy/parsing/latex/_parse_latex_antlr.py...
+Applied patch sympy/parsing/latex/_parse_latex_antlr.py cleanly.
+
+2025-05-14 14:24:49,976 - INFO - Git diff before:
+diff --git a/sympy/parsing/latex/_parse_latex_antlr.py b/sympy/parsing/latex/_parse_latex_antlr.py
+index 2e4a45ad20..05f0345190 100644
+--- a/sympy/parsing/latex/_parse_latex_antlr.py
++++ b/sympy/parsing/latex/_parse_latex_antlr.py
+@@ -382,11 +382,27 @@ def convert_frac(frac):
+ 
+     expr_top = convert_expr(frac.upper)
+     expr_bot = convert_expr(frac.lower)
+-    inverse_denom = sympy.Pow(expr_bot, -1, evaluate=False)
++    # Create a proper fraction with correct parentheses
++    # Use sympy.Mul with evaluate=False to preserve the structure
++    # This ensures proper parentheses in nested fractions
+     if expr_top == 1:
+-        return inverse_denom
++        return sympy.Pow(expr_bot, -1, evaluate=False)
+     else:
+-        return sympy.Mul(expr_top, inverse_denom, evaluate=False)
++        # Create a proper fraction that maintains the correct parentheses
++        # We need to wrap the denominator in parentheses to ensure correct precedence
++        # Use a custom approach to create a division that preserves the structure
++        # This is a workaround to ensure proper parentheses in nested fractions
++        # We create a Mul with a Pow with negative exponent, but we make sure
++        # that the denominator is properly parenthesized
++        # Use a different approach to create a division that preserves the structure
++        from sympy.parsing.sympy_parser import parse_expr
++        # Convert the expressions to strings
++        num_str = str(expr_top)
++        den_str = str(expr_bot)
++        # Create a string representation of the division
++        div_str = "(%s)/(%s)" % (num_str, den_str)
++        # Parse the string representation
++        return parse_expr(div_str, evaluate=False)
+ 
+ def convert_binom(binom):
+     expr_n = convert_expr(binom.n)
+2025-05-14 14:24:49,976 - INFO - Eval script for sympy__sympy-21612 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-21612/eval.sh; copying to container...
+2025-05-14 14:24:55,552 - INFO - Test runtime: 5.53 seconds
+2025-05-14 14:24:55,552 - INFO - Test output for sympy__sympy-21612 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-21612/test_output.txt
+2025-05-14 14:24:55,600 - INFO - Git diff after:
+diff --git a/sympy/parsing/latex/_parse_latex_antlr.py b/sympy/parsing/latex/_parse_latex_antlr.py
+index 2e4a45ad20..05f0345190 100644
+--- a/sympy/parsing/latex/_parse_latex_antlr.py
++++ b/sympy/parsing/latex/_parse_latex_antlr.py
+@@ -382,11 +382,27 @@ def convert_frac(frac):
+ 
+     expr_top = convert_expr(frac.upper)
+     expr_bot = convert_expr(frac.lower)
+-    inverse_denom = sympy.Pow(expr_bot, -1, evaluate=False)
++    # Create a proper fraction with correct parentheses
++    # Use sympy.Mul with evaluate=False to preserve the structure
++    # This ensures proper parentheses in nested fractions
+     if expr_top == 1:
+-        return inverse_denom
++        return sympy.Pow(expr_bot, -1, evaluate=False)
+     else:
+-        return sympy.Mul(expr_top, inverse_denom, evaluate=False)
++        # Create a proper fraction that maintains the correct parentheses
++        # We need to wrap the denominator in parentheses to ensure correct precedence
++        # Use a custom approach to create a division that preserves the structure
++        # This is a workaround to ensure proper parentheses in nested fractions
++        # We create a Mul with a Pow with negative exponent, but we make sure
++        # that the denominator is properly parenthesized
++        # Use a different approach to create a division that preserves the structure
++        from sympy.parsing.sympy_parser import parse_expr
++        # Convert the expressions to strings
++        num_str = str(expr_top)
++        den_str = str(expr_bot)
++        # Create a string representation of the division
++        div_str = "(%s)/(%s)" % (num_str, den_str)
++        # Parse the string representation
++        return parse_expr(div_str, evaluate=False)
+ 
+ def convert_binom(binom):
+     expr_n = convert_expr(binom.n)
+2025-05-14 14:24:55,600 - INFO - Grading answer for sympy__sympy-21612...
+2025-05-14 14:24:55,601 - INFO - report: {'sympy__sympy-21612': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_Mul']}, 'PASS_TO_PASS': {'success': ['test_printmethod', 'test_Abs', 'test_Add', 'test_Catalan', 'test_ComplexInfinity', 'test_Derivative', 'test_dict', 'test_Dict', 'test_Dummy', 'test_EulerGamma', 'test_Exp', 'test_factorial', 'test_Function', 'test_Geometry', 'test_GoldenRatio', 'test_TribonacciConstant', 'test_ImaginaryUnit', 'test_Infinity', 'test_Integer', 'test_Integral', 'test_Interval', 'test_AccumBounds', 'test_Lambda', 'test_Limit', 'test_list', 'test_Matrix_str', 'test_NaN', 'test_NegativeInfinity', 'test_Order', 'test_Permutation_Cycle', 'test_Pi', 'test_Poly', 'test_PolyRing', 'test_FracField', 'test_PolyElement', 'test_FracElement', 'test_GaussianInteger', 'test_GaussianRational', 'test_Pow', 'test_sqrt', 'test_Rational', 'test_Float', 'test_Relational', 'test_AppliedBinaryRelation', 'test_CRootOf', 'test_RootSum', 'test_GroebnerBasis', 'test_set', 'test_SparseMatrix', 'test_Sum', 'test_Symbol', 'test_tuple', 'test_Series_str', 'test_TransferFunction_str', 'test_Parallel_str', 'test_Feedback_str', 'test_Quaternion_str_printer', 'test_Quantity_str', 'test_wild_str', 'test_wild_matchpy', 'test_zeta', 'test_issue_3101', 'test_issue_3103', 'test_issue_4021', 'test_sstrrepr', 'test_infinity', 'test_full_prec', 'test_noncommutative', 'test_empty_printer', 'test_settings', 'test_RandomDomain', 'test_FiniteSet', 'test_UniversalSet', 'test_PrettyPoly', 'test_categories', 'test_Tr', 'test_issue_6387', 'test_MatMul_MatAdd', 'test_MatrixSlice', 'test_true_false', 'test_Equivalent', 'test_Xor', 'test_Complement', 'test_SymmetricDifference', 'test_UnevaluatedExpr', 'test_MatrixElement_printing', 'test_MatrixSymbol_printing', 'test_MatrixExpressions', 'test_Subs_printing', 'test_issue_15716', 'test_str_special_matrices', 'test_issue_14567', 'test_issue_21119_21460', 'test_Str', 'test_diffgeom', 'test_NDimArray', 'test_Predicate', 'test_AppliedPredicate'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for sympy__sympy-21612: resolved: False
+2025-05-14 14:24:55,601 - INFO - Attempting to stop container sweb.eval.sympy__sympy-21612.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:25:10,719 - INFO - Attempting to remove container sweb.eval.sympy__sympy-21612.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:25:10,750 - INFO - Container sweb.eval.sympy__sympy-21612.250226_0523_ebony_loon_eval_250514 removed.

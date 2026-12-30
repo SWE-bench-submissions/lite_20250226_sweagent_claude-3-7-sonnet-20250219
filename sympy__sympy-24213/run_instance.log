@@ -1,0 +1,59 @@
+2025-05-14 14:25:38,422 - INFO - Creating container for sympy__sympy-24213...
+2025-05-14 14:25:38,492 - INFO - Container for sympy__sympy-24213 created: b74c86192074fadf12ef69628b2ae3104cc94a26bf8dbf0c1ba4f863e7ce8a53
+2025-05-14 14:25:38,670 - INFO - Container for sympy__sympy-24213 started: b74c86192074fadf12ef69628b2ae3104cc94a26bf8dbf0c1ba4f863e7ce8a53
+2025-05-14 14:25:38,670 - INFO - Intermediate patch for sympy__sympy-24213 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-24213/patch.diff, now applying to container...
+2025-05-14 14:25:38,781 - INFO - >>>>> Applied Patch:
+Checking patch sympy/physics/units/unitsystem.py...
+Applied patch sympy/physics/units/unitsystem.py cleanly.
+
+2025-05-14 14:25:40,789 - INFO - Git diff before:
+diff --git a/sympy/physics/units/unitsystem.py b/sympy/physics/units/unitsystem.py
+index a436880c4b..32540babfc 100644
+--- a/sympy/physics/units/unitsystem.py
++++ b/sympy/physics/units/unitsystem.py
+@@ -176,10 +176,11 @@ def _collect_factor_and_dimension(self, expr):
+                 addend_factor, addend_dim = \
+                     self._collect_factor_and_dimension(addend)
+                 if dim != addend_dim:
+-                    raise ValueError(
+-                        'Dimension of "{}" is {}, '
+-                        'but it should be {}'.format(
+-                            addend, addend_dim, dim))
++                    if not self.get_dimension_system().equivalent_dims(dim, addend_dim):
++                        raise ValueError(
++                            'Dimension of "{}" is {}, '
++                            'but it should be {}'.format(
++                                addend, addend_dim, dim))
+                 factor += addend_factor
+             return factor, dim
+         elif isinstance(expr, Derivative):
+2025-05-14 14:25:40,789 - INFO - Eval script for sympy__sympy-24213 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-24213/eval.sh; copying to container...
+2025-05-14 14:25:45,111 - INFO - Test runtime: 4.28 seconds
+2025-05-14 14:25:45,111 - INFO - Test output for sympy__sympy-24213 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-24213/test_output.txt
+2025-05-14 14:25:45,150 - INFO - Git diff after:
+diff --git a/sympy/physics/units/unitsystem.py b/sympy/physics/units/unitsystem.py
+index a436880c4b..32540babfc 100644
+--- a/sympy/physics/units/unitsystem.py
++++ b/sympy/physics/units/unitsystem.py
+@@ -176,10 +176,11 @@ def _collect_factor_and_dimension(self, expr):
+                 addend_factor, addend_dim = \
+                     self._collect_factor_and_dimension(addend)
+                 if dim != addend_dim:
+-                    raise ValueError(
+-                        'Dimension of "{}" is {}, '
+-                        'but it should be {}'.format(
+-                            addend, addend_dim, dim))
++                    if not self.get_dimension_system().equivalent_dims(dim, addend_dim):
++                        raise ValueError(
++                            'Dimension of "{}" is {}, '
++                            'but it should be {}'.format(
++                                addend, addend_dim, dim))
+                 factor += addend_factor
+             return factor, dim
+         elif isinstance(expr, Derivative):
+2025-05-14 14:25:45,150 - INFO - Grading answer for sympy__sympy-24213...
+2025-05-14 14:25:45,150 - INFO - report: {'sympy__sympy-24213': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_issue_24211'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_str_repr', 'test_eq', 'test_convert_to', 'test_Quantity_definition', 'test_abbrev', 'test_print', 'test_Quantity_eq', 'test_add_sub', 'test_quantity_abs', 'test_check_unit_consistency', 'test_mul_div', 'test_units', 'test_issue_quart', 'test_issue_5565', 'test_find_unit', 'test_Quantity_derivative', 'test_quantity_postprocessing', 'test_factor_and_dimension', 'test_dimensional_expr_of_derivative', 'test_get_dimensional_expr_with_function', 'test_binary_information', 'test_conversion_with_2_nonstandard_dimensions', 'test_eval_subs', 'test_issue_14932', 'test_issue_14547', 'test_deprecated_quantity_methods', 'test_issue_22164', 'test_issue_22819', 'test_issue_20288', 'test_issue_24062', 'test_prefixed_property'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for sympy__sympy-24213: resolved: True
+2025-05-14 14:25:45,150 - INFO - Attempting to stop container sweb.eval.sympy__sympy-24213.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:26:00,282 - INFO - Attempting to remove container sweb.eval.sympy__sympy-24213.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:26:00,305 - INFO - Container sweb.eval.sympy__sympy-24213.250226_0523_ebony_loon_eval_250514 removed.

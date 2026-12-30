@@ -1,0 +1,92 @@
+2025-05-14 14:21:36,366 - INFO - Creating container for sympy__sympy-15346...
+2025-05-14 14:21:36,424 - INFO - Container for sympy__sympy-15346 created: da95af4348b6c040e480151788506ac39cdf87efbb9cc1c14200244b97b5f0f8
+2025-05-14 14:21:36,633 - INFO - Container for sympy__sympy-15346 started: da95af4348b6c040e480151788506ac39cdf87efbb9cc1c14200244b97b5f0f8
+2025-05-14 14:21:36,633 - INFO - Intermediate patch for sympy__sympy-15346 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-15346/patch.diff, now applying to container...
+2025-05-14 14:21:36,740 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:22: trailing whitespace.
+        if (all(arg.is_Mul for arg in args) and 
+/tmp/patch.diff:24: trailing whitespace.
+            all(isinstance(term, (sin, cos)) and term.args[0].is_Rational 
+Checking patch sympy/simplify/trigsimp.py...
+Applied patch sympy/simplify/trigsimp.py cleanly.
+warning: 2 lines add whitespace errors.
+
+2025-05-14 14:21:38,569 - INFO - Git diff before:
+diff --git a/sympy/simplify/trigsimp.py b/sympy/simplify/trigsimp.py
+index 8ba346adbe..b7d8d3ca30 100644
+--- a/sympy/simplify/trigsimp.py
++++ b/sympy/simplify/trigsimp.py
+@@ -471,7 +471,7 @@ def trigsimp(expr, **opts):
+     tanh(x)**7
+ 
+     """
+-    from sympy.simplify.fu import fu
++    from sympy.simplify.fu import fu, TR10i
+ 
+     expr = sympify(expr)
+ 
+@@ -501,6 +501,19 @@ def traverse(e):
+             return new
+         return trigsimp_groebner(new, **opts)
+ 
++    # Special case for expressions like sin(a)*sin(b) + cos(a)*cos(b)
++    # where a and b are Rational
++    if expr.is_Add and len(expr.args) == 2:
++        args = list(expr.args)
++        if (all(arg.is_Mul for arg in args) and 
++            all(len(arg.args) == 2 for arg in args) and
++            all(isinstance(term, (sin, cos)) and term.args[0].is_Rational 
++                for arg in args for term in arg.args if isinstance(term, (sin, cos)))):
++            # Try TR10i directly
++            result = TR10i(expr)
++            if result != expr:
++                return result
++
+     trigsimpfunc = {
+         'fu': (lambda x: fu(x, **opts)),
+         'matching': (lambda x: futrig(x)),
+2025-05-14 14:21:38,569 - INFO - Eval script for sympy__sympy-15346 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-15346/eval.sh; copying to container...
+2025-05-14 14:22:09,271 - INFO - Test runtime: 30.66 seconds
+2025-05-14 14:22:09,271 - INFO - Test output for sympy__sympy-15346 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-15346/test_output.txt
+2025-05-14 14:22:09,320 - INFO - Git diff after:
+diff --git a/sympy/simplify/trigsimp.py b/sympy/simplify/trigsimp.py
+index 8ba346adbe..b7d8d3ca30 100644
+--- a/sympy/simplify/trigsimp.py
++++ b/sympy/simplify/trigsimp.py
+@@ -471,7 +471,7 @@ def trigsimp(expr, **opts):
+     tanh(x)**7
+ 
+     """
+-    from sympy.simplify.fu import fu
++    from sympy.simplify.fu import fu, TR10i
+ 
+     expr = sympify(expr)
+ 
+@@ -501,6 +501,19 @@ def traverse(e):
+             return new
+         return trigsimp_groebner(new, **opts)
+ 
++    # Special case for expressions like sin(a)*sin(b) + cos(a)*cos(b)
++    # where a and b are Rational
++    if expr.is_Add and len(expr.args) == 2:
++        args = list(expr.args)
++        if (all(arg.is_Mul for arg in args) and 
++            all(len(arg.args) == 2 for arg in args) and
++            all(isinstance(term, (sin, cos)) and term.args[0].is_Rational 
++                for arg in args for term in arg.args if isinstance(term, (sin, cos)))):
++            # Try TR10i directly
++            result = TR10i(expr)
++            if result != expr:
++                return result
++
+     trigsimpfunc = {
+         'fu': (lambda x: fu(x, **opts)),
+         'matching': (lambda x: futrig(x)),
+2025-05-14 14:22:09,320 - INFO - Grading answer for sympy__sympy-15346...
+2025-05-14 14:22:09,321 - INFO - report: {'sympy__sympy-15346': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_issue_15129_trigsimp_methods'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_trigsimp1', 'test_trigsimp1a', 'test_trigsimp2', 'test_issue_4373', 'test_trigsimp3', 'test_issue_4661', 'test_issue_4494', 'test_issue_5948', 'test_issue_4775', 'test_issue_4280', 'test_issue_3210', 'test_trigsimp_issues', 'test_trigsimp_issue_2515', 'test_trigsimp_issue_3826', 'test_trigsimp_issue_4032', 'test_trigsimp_issue_7761', 'test_trigsimp_noncommutative', 'test_hyperbolic_simp', 'test_trigsimp_groebner', 'test_issue_2827_trigsimp_methods', 'test_exptrigsimp', 'test_powsimp_on_numbers'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for sympy__sympy-15346: resolved: True
+2025-05-14 14:22:09,321 - INFO - Attempting to stop container sweb.eval.sympy__sympy-15346.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:22:24,473 - INFO - Attempting to remove container sweb.eval.sympy__sympy-15346.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:22:24,505 - INFO - Container sweb.eval.sympy__sympy-15346.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:22:24,505 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.sympy_1776_sympy-15346:latest...
+2025-05-14 14:22:24,518 - INFO - Image swebench/sweb.eval.x86_64.sympy_1776_sympy-15346:latest removed.

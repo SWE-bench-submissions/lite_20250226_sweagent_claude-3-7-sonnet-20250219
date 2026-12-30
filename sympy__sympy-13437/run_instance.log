@@ -1,0 +1,52 @@
+2025-05-14 14:20:31,082 - INFO - Creating container for sympy__sympy-13437...
+2025-05-14 14:20:31,124 - INFO - Container for sympy__sympy-13437 created: f1dedbca8f01b013af3c13daa8600580ef6d4e5ff2d9aa4ec3611aca0210185e
+2025-05-14 14:20:31,273 - INFO - Container for sympy__sympy-13437 started: f1dedbca8f01b013af3c13daa8600580ef6d4e5ff2d9aa4ec3611aca0210185e
+2025-05-14 14:20:31,273 - INFO - Intermediate patch for sympy__sympy-13437 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-13437/patch.diff, now applying to container...
+2025-05-14 14:20:31,376 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:11: trailing whitespace.
+            
+Checking patch sympy/functions/combinatorial/numbers.py...
+Applied patch sympy/functions/combinatorial/numbers.py cleanly.
+warning: 1 line adds whitespace errors.
+
+2025-05-14 14:20:33,008 - INFO - Git diff before:
+diff --git a/sympy/functions/combinatorial/numbers.py b/sympy/functions/combinatorial/numbers.py
+index 896729ac87..afca02891a 100644
+--- a/sympy/functions/combinatorial/numbers.py
++++ b/sympy/functions/combinatorial/numbers.py
+@@ -434,6 +434,9 @@ def _bell_incomplete_poly(n, k, symbols):
+ 
+     @classmethod
+     def eval(cls, n, k_sym=None, symbols=None):
++        if n is S.Infinity:
++            return S.Infinity
++            
+         if n.is_Integer and n.is_nonnegative:
+             if k_sym is None:
+                 return Integer(cls._bell(int(n)))
+2025-05-14 14:20:33,008 - INFO - Eval script for sympy__sympy-13437 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-13437/eval.sh; copying to container...
+2025-05-14 14:20:42,376 - INFO - Test runtime: 9.32 seconds
+2025-05-14 14:20:42,376 - INFO - Test output for sympy__sympy-13437 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-13437/test_output.txt
+2025-05-14 14:20:42,430 - INFO - Git diff after:
+diff --git a/sympy/functions/combinatorial/numbers.py b/sympy/functions/combinatorial/numbers.py
+index 896729ac87..afca02891a 100644
+--- a/sympy/functions/combinatorial/numbers.py
++++ b/sympy/functions/combinatorial/numbers.py
+@@ -434,6 +434,9 @@ def _bell_incomplete_poly(n, k, symbols):
+ 
+     @classmethod
+     def eval(cls, n, k_sym=None, symbols=None):
++        if n is S.Infinity:
++            return S.Infinity
++            
+         if n.is_Integer and n.is_nonnegative:
+             if k_sym is None:
+                 return Integer(cls._bell(int(n)))
+2025-05-14 14:20:42,430 - INFO - Grading answer for sympy__sympy-13437...
+2025-05-14 14:20:42,431 - INFO - report: {'sympy__sympy-13437': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_bell']}, 'PASS_TO_PASS': {'success': ['test_bernoulli', 'test_fibonacci', 'test_harmonic', 'test_harmonic_rational', 'test_harmonic_evalf', 'test_harmonic_rewrite_polygamma', 'test_harmonic_rewrite_sum', 'test_euler', 'test_euler_odd', 'test_euler_polynomials', 'test_euler_polynomial_rewrite', 'test_catalan', 'test_genocchi', 'test_nC_nP_nT', 'test_issue_8496'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for sympy__sympy-13437: resolved: False
+2025-05-14 14:20:42,431 - INFO - Attempting to stop container sweb.eval.sympy__sympy-13437.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:20:57,577 - INFO - Attempting to remove container sweb.eval.sympy__sympy-13437.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:20:57,593 - INFO - Container sweb.eval.sympy__sympy-13437.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:20:57,593 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.sympy_1776_sympy-13437:latest...
+2025-05-14 14:20:57,604 - INFO - Image swebench/sweb.eval.x86_64.sympy_1776_sympy-13437:latest removed.

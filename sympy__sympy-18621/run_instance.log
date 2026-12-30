@@ -1,0 +1,60 @@
+2025-05-14 14:23:12,580 - INFO - Creating container for sympy__sympy-18621...
+2025-05-14 14:23:12,637 - INFO - Container for sympy__sympy-18621 created: 28d6a69b80a45b1fc9702064718b070261cc38019f6b661b7a3e1e562fec990f
+2025-05-14 14:23:12,830 - INFO - Container for sympy__sympy-18621 started: 28d6a69b80a45b1fc9702064718b070261cc38019f6b661b7a3e1e562fec990f
+2025-05-14 14:23:12,830 - INFO - Intermediate patch for sympy__sympy-18621 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-18621/patch.diff, now applying to container...
+2025-05-14 14:23:12,951 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:10: trailing whitespace.
+        
+Checking patch sympy/matrices/expressions/blockmatrix.py...
+Applied patch sympy/matrices/expressions/blockmatrix.py cleanly.
+warning: 1 line adds whitespace errors.
+
+2025-05-14 14:23:14,900 - INFO - Git diff before:
+diff --git a/sympy/matrices/expressions/blockmatrix.py b/sympy/matrices/expressions/blockmatrix.py
+index 11aebbc59f..914311fafd 100644
+--- a/sympy/matrices/expressions/blockmatrix.py
++++ b/sympy/matrices/expressions/blockmatrix.py
+@@ -244,7 +244,12 @@ def _entry(self, i, j, **kwargs):
+                 break
+             else:
+                 j -= numcols
+-        return self.blocks[row_block, col_block][i, j]
++        
++        # Special case for BlockDiagMatrix with one element
++        if isinstance(self, BlockDiagMatrix) and len(self.args) == 1:
++            return self.args[0][i, j]
++        else:
++            return self.blocks[row_block, col_block][i, j]
+ 
+     @property
+     def is_Identity(self):
+2025-05-14 14:23:14,900 - INFO - Eval script for sympy__sympy-18621 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-18621/eval.sh; copying to container...
+2025-05-14 14:23:19,628 - INFO - Test runtime: 4.68 seconds
+2025-05-14 14:23:19,628 - INFO - Test output for sympy__sympy-18621 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-18621/test_output.txt
+2025-05-14 14:23:19,676 - INFO - Git diff after:
+diff --git a/sympy/matrices/expressions/blockmatrix.py b/sympy/matrices/expressions/blockmatrix.py
+index 11aebbc59f..914311fafd 100644
+--- a/sympy/matrices/expressions/blockmatrix.py
++++ b/sympy/matrices/expressions/blockmatrix.py
+@@ -244,7 +244,12 @@ def _entry(self, i, j, **kwargs):
+                 break
+             else:
+                 j -= numcols
+-        return self.blocks[row_block, col_block][i, j]
++        
++        # Special case for BlockDiagMatrix with one element
++        if isinstance(self, BlockDiagMatrix) and len(self.args) == 1:
++            return self.args[0][i, j]
++        else:
++            return self.blocks[row_block, col_block][i, j]
+ 
+     @property
+     def is_Identity(self):
+2025-05-14 14:23:19,676 - INFO - Grading answer for sympy__sympy-18621...
+2025-05-14 14:23:19,676 - INFO - report: {'sympy__sympy-18621': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_issue_18618'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_bc_matmul', 'test_bc_matadd', 'test_bc_transpose', 'test_bc_dist_diag', 'test_block_plus_ident', 'test_BlockMatrix', 'test_block_collapse_explicit_matrices', 'test_issue_17624', 'test_BlockMatrix_trace', 'test_BlockMatrix_Determinant', 'test_squareBlockMatrix', 'test_BlockDiagMatrix', 'test_blockcut', 'test_reblock_2x2', 'test_deblock'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for sympy__sympy-18621: resolved: True
+2025-05-14 14:23:19,677 - INFO - Attempting to stop container sweb.eval.sympy__sympy-18621.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:23:34,887 - INFO - Attempting to remove container sweb.eval.sympy__sympy-18621.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:23:34,922 - INFO - Container sweb.eval.sympy__sympy-18621.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:23:34,922 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.sympy_1776_sympy-18621:latest...
+2025-05-14 14:23:34,936 - INFO - Image swebench/sweb.eval.x86_64.sympy_1776_sympy-18621:latest removed.

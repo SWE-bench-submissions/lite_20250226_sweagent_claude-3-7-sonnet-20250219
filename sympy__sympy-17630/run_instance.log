@@ -1,0 +1,253 @@
+2025-05-14 14:22:13,869 - INFO - Creating container for sympy__sympy-17630...
+2025-05-14 14:22:13,919 - INFO - Container for sympy__sympy-17630 created: de951abb1e5bc20df16c7c922e0deb94219e8cd7d95cda6141c341e415dc29a5
+2025-05-14 14:22:14,082 - INFO - Container for sympy__sympy-17630 started: de951abb1e5bc20df16c7c922e0deb94219e8cd7d95cda6141c341e415dc29a5
+2025-05-14 14:22:14,082 - INFO - Intermediate patch for sympy__sympy-17630 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-17630/patch.diff, now applying to container...
+2025-05-14 14:22:14,189 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:70: trailing whitespace.
+            
+/tmp/patch.diff:71: trailing whitespace.
+            blocks_result = Matrix(self.blockshape[0], other.blockshape[1], 
+/tmp/patch.diff:73: trailing whitespace.
+            
+/tmp/patch.diff:82: trailing whitespace.
+                        
+/tmp/patch.diff:90: trailing whitespace.
+                        
+Checking patch sympy/matrices/expressions/blockmatrix.py...
+Applied patch sympy/matrices/expressions/blockmatrix.py cleanly.
+warning: squelched 3 whitespace errors
+warning: 8 lines add whitespace errors.
+
+2025-05-14 14:22:15,993 - INFO - Git diff before:
+diff --git a/sympy/matrices/expressions/blockmatrix.py b/sympy/matrices/expressions/blockmatrix.py
+index 95302a05ca..cd35157b6c 100644
+--- a/sympy/matrices/expressions/blockmatrix.py
++++ b/sympy/matrices/expressions/blockmatrix.py
+@@ -148,11 +148,53 @@ def blocks(self):
+ 
+     @property
+     def rowblocksizes(self):
+-        return [self.blocks[i, 0].rows for i in range(self.blockshape[0])]
++        result = []
++        for i in range(self.blockshape[0]):
++            block = self.blocks[i, 0]
++            # Handle the case where block is a Zero object from sympy.core.numbers
++            if hasattr(block, 'rows'):
++                result.append(block.rows)
++            else:
++                # If it's a Zero, we need to find the appropriate dimension
++                # We can look at other blocks in the same row to determine the size
++                for j in range(1, self.blockshape[1]):
++                    if hasattr(self.blocks[i, j], 'rows'):
++                        result.append(self.blocks[i, j].rows)
++                        break
++                else:
++                    # If all blocks in this row are Zero, use the original ZeroMatrix size
++                    # This is a fallback and might not be correct in all cases
++                    from sympy.core.numbers import Zero
++                    if isinstance(block, Zero):
++                        # Default to the size of the corresponding block in the original matrix
++                        # This assumes the block structure is preserved during multiplication
++                        result.append(self.blocks.shape[0])
++        return result
+ 
+     @property
+     def colblocksizes(self):
+-        return [self.blocks[0, i].cols for i in range(self.blockshape[1])]
++        result = []
++        for i in range(self.blockshape[1]):
++            block = self.blocks[0, i]
++            # Handle the case where block is a Zero object from sympy.core.numbers
++            if hasattr(block, 'cols'):
++                result.append(block.cols)
++            else:
++                # If it's a Zero, we need to find the appropriate dimension
++                # We can look at other blocks in the same column to determine the size
++                for j in range(1, self.blockshape[0]):
++                    if hasattr(self.blocks[j, i], 'cols'):
++                        result.append(self.blocks[j, i].cols)
++                        break
++                else:
++                    # If all blocks in this column are Zero, use the original ZeroMatrix size
++                    # This is a fallback and might not be correct in all cases
++                    from sympy.core.numbers import Zero
++                    if isinstance(block, Zero):
++                        # Default to the size of the corresponding block in the original matrix
++                        # This assumes the block structure is preserved during multiplication
++                        result.append(self.blocks.shape[1])
++        return result
+ 
+     def structurally_equal(self, other):
+         return (isinstance(other, BlockMatrix)
+@@ -164,7 +206,50 @@ def structurally_equal(self, other):
+     def _blockmul(self, other):
+         if (isinstance(other, BlockMatrix) and
+                 self.colblocksizes == other.rowblocksizes):
+-            return BlockMatrix(self.blocks*other.blocks)
++            # Perform the multiplication manually to ensure proper handling of ZeroMatrix
++            from sympy.matrices import Matrix
++            from sympy.matrices.expressions.matexpr import ZeroMatrix
++            from sympy.core.numbers import Zero
++            
++            blocks_result = Matrix(self.blockshape[0], other.blockshape[1], 
++                                  lambda i, j: None)
++            
++            # Perform block matrix multiplication
++            for i in range(self.blockshape[0]):
++                for j in range(other.blockshape[1]):
++                    block_sum = None
++                    for k in range(self.blockshape[1]):
++                        # Get the blocks to multiply
++                        block1 = self.blocks[i, k]
++                        block2 = other.blocks[k, j]
++                        
++                        # Handle Zero objects
++                        if isinstance(block1, Zero) and hasattr(block2, 'rows') and hasattr(block2, 'cols'):
++                            # Convert Zero to ZeroMatrix with appropriate dimensions
++                            block1 = ZeroMatrix(self.rowblocksizes[i], other.rowblocksizes[k])
++                        elif isinstance(block2, Zero) and hasattr(block1, 'rows') and hasattr(block1, 'cols'):
++                            # Convert Zero to ZeroMatrix with appropriate dimensions
++                            block2 = ZeroMatrix(other.rowblocksizes[k], other.colblocksizes[j])
++                        
++                        # Multiply the blocks
++                        if block1 is not None and block2 is not None:
++                            prod = block1 * block2
++                            if block_sum is None:
++                                block_sum = prod
++                            else:
++                                block_sum = block_sum + prod
++                    
++                    # If all products were zero, use ZeroMatrix with appropriate dimensions
++                    if block_sum is None:
++                        if i < len(self.rowblocksizes) and j < len(other.colblocksizes):
++                            block_sum = ZeroMatrix(self.rowblocksizes[i], other.colblocksizes[j])
++                        else:
++                            # Fallback if dimensions are not available
++                            block_sum = Zero()
++                    
++                    blocks_result[i, j] = block_sum
++            
++            return BlockMatrix(blocks_result)
+ 
+         return self * other
+2025-05-14 14:22:15,993 - INFO - Eval script for sympy__sympy-17630 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-17630/eval.sh; copying to container...
+2025-05-14 14:22:19,487 - INFO - Test runtime: 3.45 seconds
+2025-05-14 14:22:19,487 - INFO - Test output for sympy__sympy-17630 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-17630/test_output.txt
+2025-05-14 14:22:19,530 - INFO - Git diff after:
+diff --git a/sympy/matrices/expressions/blockmatrix.py b/sympy/matrices/expressions/blockmatrix.py
+index 95302a05ca..cd35157b6c 100644
+--- a/sympy/matrices/expressions/blockmatrix.py
++++ b/sympy/matrices/expressions/blockmatrix.py
+@@ -148,11 +148,53 @@ def blocks(self):
+ 
+     @property
+     def rowblocksizes(self):
+-        return [self.blocks[i, 0].rows for i in range(self.blockshape[0])]
++        result = []
++        for i in range(self.blockshape[0]):
++            block = self.blocks[i, 0]
++            # Handle the case where block is a Zero object from sympy.core.numbers
++            if hasattr(block, 'rows'):
++                result.append(block.rows)
++            else:
++                # If it's a Zero, we need to find the appropriate dimension
++                # We can look at other blocks in the same row to determine the size
++                for j in range(1, self.blockshape[1]):
++                    if hasattr(self.blocks[i, j], 'rows'):
++                        result.append(self.blocks[i, j].rows)
++                        break
++                else:
++                    # If all blocks in this row are Zero, use the original ZeroMatrix size
++                    # This is a fallback and might not be correct in all cases
++                    from sympy.core.numbers import Zero
++                    if isinstance(block, Zero):
++                        # Default to the size of the corresponding block in the original matrix
++                        # This assumes the block structure is preserved during multiplication
++                        result.append(self.blocks.shape[0])
++        return result
+ 
+     @property
+     def colblocksizes(self):
+-        return [self.blocks[0, i].cols for i in range(self.blockshape[1])]
++        result = []
++        for i in range(self.blockshape[1]):
++            block = self.blocks[0, i]
++            # Handle the case where block is a Zero object from sympy.core.numbers
++            if hasattr(block, 'cols'):
++                result.append(block.cols)
++            else:
++                # If it's a Zero, we need to find the appropriate dimension
++                # We can look at other blocks in the same column to determine the size
++                for j in range(1, self.blockshape[0]):
++                    if hasattr(self.blocks[j, i], 'cols'):
++                        result.append(self.blocks[j, i].cols)
++                        break
++                else:
++                    # If all blocks in this column are Zero, use the original ZeroMatrix size
++                    # This is a fallback and might not be correct in all cases
++                    from sympy.core.numbers import Zero
++                    if isinstance(block, Zero):
++                        # Default to the size of the corresponding block in the original matrix
++                        # This assumes the block structure is preserved during multiplication
++                        result.append(self.blocks.shape[1])
++        return result
+ 
+     def structurally_equal(self, other):
+         return (isinstance(other, BlockMatrix)
+@@ -164,7 +206,50 @@ def structurally_equal(self, other):
+     def _blockmul(self, other):
+         if (isinstance(other, BlockMatrix) and
+                 self.colblocksizes == other.rowblocksizes):
+-            return BlockMatrix(self.blocks*other.blocks)
++            # Perform the multiplication manually to ensure proper handling of ZeroMatrix
++            from sympy.matrices import Matrix
++            from sympy.matrices.expressions.matexpr import ZeroMatrix
++            from sympy.core.numbers import Zero
++            
++            blocks_result = Matrix(self.blockshape[0], other.blockshape[1], 
++                                  lambda i, j: None)
++            
++            # Perform block matrix multiplication
++            for i in range(self.blockshape[0]):
++                for j in range(other.blockshape[1]):
++                    block_sum = None
++                    for k in range(self.blockshape[1]):
++                        # Get the blocks to multiply
++                        block1 = self.blocks[i, k]
++                        block2 = other.blocks[k, j]
++                        
++                        # Handle Zero objects
++                        if isinstance(block1, Zero) and hasattr(block2, 'rows') and hasattr(block2, 'cols'):
++                            # Convert Zero to ZeroMatrix with appropriate dimensions
++                            block1 = ZeroMatrix(self.rowblocksizes[i], other.rowblocksizes[k])
++                        elif isinstance(block2, Zero) and hasattr(block1, 'rows') and hasattr(block1, 'cols'):
++                            # Convert Zero to ZeroMatrix with appropriate dimensions
++                            block2 = ZeroMatrix(other.rowblocksizes[k], other.colblocksizes[j])
++                        
++                        # Multiply the blocks
++                        if block1 is not None and block2 is not None:
++                            prod = block1 * block2
++                            if block_sum is None:
++                                block_sum = prod
++                            else:
++                                block_sum = block_sum + prod
++                    
++                    # If all products were zero, use ZeroMatrix with appropriate dimensions
++                    if block_sum is None:
++                        if i < len(self.rowblocksizes) and j < len(other.colblocksizes):
++                            block_sum = ZeroMatrix(self.rowblocksizes[i], other.colblocksizes[j])
++                        else:
++                            # Fallback if dimensions are not available
++                            block_sum = Zero()
++                    
++                    blocks_result[i, j] = block_sum
++            
++            return BlockMatrix(blocks_result)
+ 
+         return self * other
+2025-05-14 14:22:19,530 - INFO - Grading answer for sympy__sympy-17630...
+2025-05-14 14:22:19,531 - INFO - report: {'sympy__sympy-17630': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_issue_17624'], 'failure': ['test_zero_matrix_add']}, 'PASS_TO_PASS': {'success': ['test_bc_matmul', 'test_bc_matadd', 'test_bc_transpose', 'test_bc_dist_diag', 'test_block_plus_ident', 'test_BlockMatrix', 'test_block_collapse_explicit_matrices', 'test_BlockMatrix_trace', 'test_BlockMatrix_Determinant', 'test_squareBlockMatrix', 'test_BlockDiagMatrix', 'test_blockcut', 'test_reblock_2x2', 'test_deblock', 'test_sort_key', 'test_matadd_sympify', 'test_matadd_of_matrices', 'test_doit_args', 'test_generic_identity'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for sympy__sympy-17630: resolved: False
+2025-05-14 14:22:19,531 - INFO - Attempting to stop container sweb.eval.sympy__sympy-17630.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:22:34,792 - INFO - Attempting to remove container sweb.eval.sympy__sympy-17630.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:22:34,825 - INFO - Container sweb.eval.sympy__sympy-17630.250226_0523_ebony_loon_eval_250514 removed.

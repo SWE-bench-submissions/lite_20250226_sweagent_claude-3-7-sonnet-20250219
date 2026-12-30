@@ -1,0 +1,100 @@
+2025-05-14 14:22:17,483 - INFO - Creating container for sympy__sympy-17655...
+2025-05-14 14:22:17,539 - INFO - Container for sympy__sympy-17655 created: 5e1bfd06ea4059256ce8e56710a3d1a6516bd0da5887d2b90653333ceca3f705
+2025-05-14 14:22:17,714 - INFO - Container for sympy__sympy-17655 started: 5e1bfd06ea4059256ce8e56710a3d1a6516bd0da5887d2b90653333ceca3f705
+2025-05-14 14:22:17,714 - INFO - Intermediate patch for sympy__sympy-17655 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-17655/patch.diff, now applying to container...
+2025-05-14 14:22:17,819 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:10: trailing whitespace.
+        
+/tmp/patch.diff:19: trailing whitespace.
+        
+/tmp/patch.diff:27: trailing whitespace.
+        
+/tmp/patch.diff:30: trailing whitespace.
+        
+Checking patch sympy/geometry/point.py...
+Applied patch sympy/geometry/point.py cleanly.
+warning: 4 lines add whitespace errors.
+
+2025-05-14 14:22:19,655 - INFO - Git diff before:
+diff --git a/sympy/geometry/point.py b/sympy/geometry/point.py
+index 7c978c47be..351c4eb9b7 100644
+--- a/sympy/geometry/point.py
++++ b/sympy/geometry/point.py
+@@ -213,6 +213,17 @@ def __add__(self, other):
+         sympy.geometry.point.Point.translate
+ 
+         """
++        from sympy.core.mul import Mul
++        
++        # Handle the case where other is a Mul object containing a Point
++        if isinstance(other, Mul):
++            point_args = [arg for arg in other.args if hasattr(arg, 'is_Point') and arg.is_Point]
++            if len(point_args) == 1:
++                point = point_args[0]
++                # Extract the coefficient by dividing out the point
++                coeff = Mul(*[arg for arg in other.args if arg != point])
++                return self + point * coeff
++        
+         try:
+             s, o = Point._normalize_dimension(self, Point(other, evaluate=False))
+         except TypeError:
+@@ -277,6 +288,13 @@ def __mul__(self, factor):
+         factor = sympify(factor)
+         coords = [simplify(x*factor) for x in self.args]
+         return Point(coords, evaluate=False)
++        
++    def __rmul__(self, factor):
++        """Multiply point's coordinates by a factor (from the left).
++        
++        This is the same as `__mul__` but allows for expressions like `2 * Point(1, 2)`.
++        """
++        return self.__mul__(factor)
+ 
+     def __neg__(self):
+         """Negate the point."""
+2025-05-14 14:22:19,655 - INFO - Eval script for sympy__sympy-17655 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-17655/eval.sh; copying to container...
+2025-05-14 14:22:36,566 - INFO - Test runtime: 16.87 seconds
+2025-05-14 14:22:36,566 - INFO - Test output for sympy__sympy-17655 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-17655/test_output.txt
+2025-05-14 14:22:36,612 - INFO - Git diff after:
+diff --git a/sympy/geometry/point.py b/sympy/geometry/point.py
+index 7c978c47be..351c4eb9b7 100644
+--- a/sympy/geometry/point.py
++++ b/sympy/geometry/point.py
+@@ -213,6 +213,17 @@ def __add__(self, other):
+         sympy.geometry.point.Point.translate
+ 
+         """
++        from sympy.core.mul import Mul
++        
++        # Handle the case where other is a Mul object containing a Point
++        if isinstance(other, Mul):
++            point_args = [arg for arg in other.args if hasattr(arg, 'is_Point') and arg.is_Point]
++            if len(point_args) == 1:
++                point = point_args[0]
++                # Extract the coefficient by dividing out the point
++                coeff = Mul(*[arg for arg in other.args if arg != point])
++                return self + point * coeff
++        
+         try:
+             s, o = Point._normalize_dimension(self, Point(other, evaluate=False))
+         except TypeError:
+@@ -277,6 +288,13 @@ def __mul__(self, factor):
+         factor = sympify(factor)
+         coords = [simplify(x*factor) for x in self.args]
+         return Point(coords, evaluate=False)
++        
++    def __rmul__(self, factor):
++        """Multiply point's coordinates by a factor (from the left).
++        
++        This is the same as `__mul__` but allows for expressions like `2 * Point(1, 2)`.
++        """
++        return self.__mul__(factor)
+ 
+     def __neg__(self):
+         """Negate the point."""
+2025-05-14 14:22:36,612 - INFO - Grading answer for sympy__sympy-17655...
+2025-05-14 14:22:36,612 - INFO - report: {'sympy__sympy-17655': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_point', 'test_point3D'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_Point2D', 'test_issue_9214', 'test_issue_11617', 'test_transform', 'test_concyclic_doctest_bug', 'test_arguments', 'test_unit', 'test_dot', 'test__normalize_dimension'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for sympy__sympy-17655: resolved: True
+2025-05-14 14:22:36,612 - INFO - Attempting to stop container sweb.eval.sympy__sympy-17655.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:22:51,772 - INFO - Attempting to remove container sweb.eval.sympy__sympy-17655.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:22:51,804 - INFO - Container sweb.eval.sympy__sympy-17655.250226_0523_ebony_loon_eval_250514 removed.

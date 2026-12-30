@@ -1,0 +1,313 @@
+2025-05-14 14:25:19,547 - INFO - Creating container for sympy__sympy-23191...
+2025-05-14 14:25:19,597 - INFO - Container for sympy__sympy-23191 created: b8d77dfdbf18b602963df0ebc751d7772245dcc05c202c86901a17845fdf277f
+2025-05-14 14:25:19,787 - INFO - Container for sympy__sympy-23191 started: b8d77dfdbf18b602963df0ebc751d7772245dcc05c202c86901a17845fdf277f
+2025-05-14 14:25:19,788 - INFO - Intermediate patch for sympy__sympy-23191 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-23191/patch.diff, now applying to container...
+2025-05-14 14:25:19,909 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:92: trailing whitespace.
+        
+/tmp/patch.diff:95: trailing whitespace.
+        
+/tmp/patch.diff:100: trailing whitespace.
+            
+/tmp/patch.diff:104: trailing whitespace.
+            
+/tmp/patch.diff:111: trailing whitespace.
+                
+Checking patch debug_vector.py...
+Checking patch reproduce_bug.py...
+Checking patch sympy/printing/pretty/pretty.py...
+Applied patch debug_vector.py cleanly.
+Applied patch reproduce_bug.py cleanly.
+Applied patch sympy/printing/pretty/pretty.py cleanly.
+warning: squelched 7 whitespace errors
+warning: 12 lines add whitespace errors.
+
+2025-05-14 14:25:22,113 - INFO - Git diff before:
+diff --git a/sympy/printing/pretty/pretty.py b/sympy/printing/pretty/pretty.py
+index 66461181d0..5efdbc3a1b 100644
+--- a/sympy/printing/pretty/pretty.py
++++ b/sympy/printing/pretty/pretty.py
+@@ -1100,94 +1100,83 @@ def _print_BasisDependent(self, expr):
+ 
+         if expr == expr.zero:
+             return prettyForm(expr.zero._pretty_form)
++        
+         o1 = []
+         vectstrs = []
++        
+         if isinstance(expr, Vector):
+             items = expr.separate().items()
+         else:
+             items = [(0, expr)]
++            
+         for system, vect in items:
+             inneritems = list(vect.components.items())
+             inneritems.sort(key = lambda x: x[0].__str__())
++            
+             for k, v in inneritems:
+-                #if the coef of the basis vector is 1
+-                #we skip the 1
++                # Get the vector symbol
++                vector_symbol = k._pretty_form
++                vectstrs.append(vector_symbol)
++                
++                # Format the coefficient
+                 if v == 1:
+-                    o1.append("" +
+-                              k._pretty_form)
+-                #Same for -1
++                    # If coefficient is 1, just use the vector symbol
++                    o1.append(vector_symbol)
+                 elif v == -1:
+-                    o1.append("(-1) " +
+-                              k._pretty_form)
+-                #For a general expr
++                    # If coefficient is -1, use (-1) and the vector symbol
++                    o1.append("(-1) " + vector_symbol)
+                 else:
+-                    #We always wrap the measure numbers in
+-                    #parentheses
+-                    arg_str = self._print(
+-                        v).parens()[0]
+-
+-                    o1.append(arg_str + ' ' + k._pretty_form)
+-                vectstrs.append(k._pretty_form)
+-
+-        #outstr = u("").join(o1)
++                    # For other coefficients, print the coefficient and append the vector symbol
++                    # Get the pretty-printed coefficient
++                    coef_str = self._print(v).parens()[0]
++                    
++                    # For all coefficients, just append the vector symbol
++                    result = coef_str + ' ' + vector_symbol
++                    
++                    o1.append(result)
++
++        # Format the output string
+         if o1[0].startswith(" + "):
+             o1[0] = o1[0][3:]
+         elif o1[0].startswith(" "):
+             o1[0] = o1[0][1:]
+-        #Fixing the newlines
++            
++        # Handle multi-line expressions
+         lengths = []
+         strs = ['']
+         flag = []
++        
++        # Process each part
+         for i, partstr in enumerate(o1):
+             flag.append(0)
+-            # XXX: What is this hack?
+             if '\n' in partstr:
+-                tempstr = partstr
+-                tempstr = tempstr.replace(vectstrs[i], '')
+-                if '\N{right parenthesis extension}' in tempstr:   # If scalar is a fraction
+-                    for paren in range(len(tempstr)):
+-                        flag[i] = 1
+-                        if tempstr[paren] == '\N{right parenthesis extension}':
+-                            tempstr = tempstr[:paren] + '\N{right parenthesis extension}'\
+-                                         + ' '  + vectstrs[i] + tempstr[paren + 1:]
+-                            break
+-                elif '\N{RIGHT PARENTHESIS LOWER HOOK}' in tempstr:
+-                    flag[i] = 1
+-                    tempstr = tempstr.replace('\N{RIGHT PARENTHESIS LOWER HOOK}',
+-                                        '\N{RIGHT PARENTHESIS LOWER HOOK}'
+-                                        + ' ' + vectstrs[i])
+-                else:
+-                    tempstr = tempstr.replace('\N{RIGHT PARENTHESIS UPPER HOOK}',
+-                                        '\N{RIGHT PARENTHESIS UPPER HOOK}'
+-                                        + ' ' + vectstrs[i])
+-                o1[i] = tempstr
+-
++                flag[i] = 1
++        
++        # Split each part into lines
+         o1 = [x.split('\n') for x in o1]
+         n_newlines = max([len(x) for x in o1])  # Width of part in its pretty form
+-
+-        if 1 in flag:                           # If there was a fractional scalar
++        
++        # Handle fractions
++        if 1 in flag:
+             for i, parts in enumerate(o1):
+-                if len(parts) == 1:             # If part has no newline
++                if len(parts) == 1:  # If part has no newline
+                     parts.insert(0, ' ' * (len(parts[0])))
+                     flag[i] = 1
+-
++        
++        # Build the final output
+         for i, parts in enumerate(o1):
+             lengths.append(len(parts[flag[i]]))
+             for j in range(n_newlines):
+                 if j+1 <= len(parts):
+                     if j >= len(strs):
+-                        strs.append(' ' * (sum(lengths[:-1]) +
+-                                           3*(len(lengths)-1)))
++                        strs.append(' ' * (sum(lengths[:-1]) + 3*(len(lengths)-1)))
+                     if j == flag[i]:
+                         strs[flag[i]] += parts[flag[i]] + ' + '
+                     else:
+-                        strs[j] += parts[j] + ' '*(lengths[-1] -
+-                                                   len(parts[j])+
+-                                                   3)
++                        strs[j] += parts[j] + ' '*(lengths[-1] - len(parts[j]) + 3)
+                 else:
+                     if j >= len(strs):
+-                        strs.append(' ' * (sum(lengths[:-1]) +
+-                                           3*(len(lengths)-1)))
++                        strs.append(' ' * (sum(lengths[:-1]) + 3*(len(lengths)-1)))
+                     strs[j] += ' '*(lengths[-1]+3)
+ 
+         return prettyForm('\n'.join([s[:-3] for s in strs]))
+2025-05-14 14:25:22,113 - INFO - Eval script for sympy__sympy-23191 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-23191/eval.sh; copying to container...
+2025-05-14 14:25:25,881 - INFO - Test runtime: 3.73 seconds
+2025-05-14 14:25:25,882 - INFO - Test output for sympy__sympy-23191 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-23191/test_output.txt
+2025-05-14 14:25:25,925 - INFO - Git diff after:
+diff --git a/sympy/printing/pretty/pretty.py b/sympy/printing/pretty/pretty.py
+index 66461181d0..5efdbc3a1b 100644
+--- a/sympy/printing/pretty/pretty.py
++++ b/sympy/printing/pretty/pretty.py
+@@ -1100,94 +1100,83 @@ def _print_BasisDependent(self, expr):
+ 
+         if expr == expr.zero:
+             return prettyForm(expr.zero._pretty_form)
++        
+         o1 = []
+         vectstrs = []
++        
+         if isinstance(expr, Vector):
+             items = expr.separate().items()
+         else:
+             items = [(0, expr)]
++            
+         for system, vect in items:
+             inneritems = list(vect.components.items())
+             inneritems.sort(key = lambda x: x[0].__str__())
++            
+             for k, v in inneritems:
+-                #if the coef of the basis vector is 1
+-                #we skip the 1
++                # Get the vector symbol
++                vector_symbol = k._pretty_form
++                vectstrs.append(vector_symbol)
++                
++                # Format the coefficient
+                 if v == 1:
+-                    o1.append("" +
+-                              k._pretty_form)
+-                #Same for -1
++                    # If coefficient is 1, just use the vector symbol
++                    o1.append(vector_symbol)
+                 elif v == -1:
+-                    o1.append("(-1) " +
+-                              k._pretty_form)
+-                #For a general expr
++                    # If coefficient is -1, use (-1) and the vector symbol
++                    o1.append("(-1) " + vector_symbol)
+                 else:
+-                    #We always wrap the measure numbers in
+-                    #parentheses
+-                    arg_str = self._print(
+-                        v).parens()[0]
+-
+-                    o1.append(arg_str + ' ' + k._pretty_form)
+-                vectstrs.append(k._pretty_form)
+-
+-        #outstr = u("").join(o1)
++                    # For other coefficients, print the coefficient and append the vector symbol
++                    # Get the pretty-printed coefficient
++                    coef_str = self._print(v).parens()[0]
++                    
++                    # For all coefficients, just append the vector symbol
++                    result = coef_str + ' ' + vector_symbol
++                    
++                    o1.append(result)
++
++        # Format the output string
+         if o1[0].startswith(" + "):
+             o1[0] = o1[0][3:]
+         elif o1[0].startswith(" "):
+             o1[0] = o1[0][1:]
+-        #Fixing the newlines
++            
++        # Handle multi-line expressions
+         lengths = []
+         strs = ['']
+         flag = []
++        
++        # Process each part
+         for i, partstr in enumerate(o1):
+             flag.append(0)
+-            # XXX: What is this hack?
+             if '\n' in partstr:
+-                tempstr = partstr
+-                tempstr = tempstr.replace(vectstrs[i], '')
+-                if '\N{right parenthesis extension}' in tempstr:   # If scalar is a fraction
+-                    for paren in range(len(tempstr)):
+-                        flag[i] = 1
+-                        if tempstr[paren] == '\N{right parenthesis extension}':
+-                            tempstr = tempstr[:paren] + '\N{right parenthesis extension}'\
+-                                         + ' '  + vectstrs[i] + tempstr[paren + 1:]
+-                            break
+-                elif '\N{RIGHT PARENTHESIS LOWER HOOK}' in tempstr:
+-                    flag[i] = 1
+-                    tempstr = tempstr.replace('\N{RIGHT PARENTHESIS LOWER HOOK}',
+-                                        '\N{RIGHT PARENTHESIS LOWER HOOK}'
+-                                        + ' ' + vectstrs[i])
+-                else:
+-                    tempstr = tempstr.replace('\N{RIGHT PARENTHESIS UPPER HOOK}',
+-                                        '\N{RIGHT PARENTHESIS UPPER HOOK}'
+-                                        + ' ' + vectstrs[i])
+-                o1[i] = tempstr
+-
++                flag[i] = 1
++        
++        # Split each part into lines
+         o1 = [x.split('\n') for x in o1]
+         n_newlines = max([len(x) for x in o1])  # Width of part in its pretty form
+-
+-        if 1 in flag:                           # If there was a fractional scalar
++        
++        # Handle fractions
++        if 1 in flag:
+             for i, parts in enumerate(o1):
+-                if len(parts) == 1:             # If part has no newline
++                if len(parts) == 1:  # If part has no newline
+                     parts.insert(0, ' ' * (len(parts[0])))
+                     flag[i] = 1
+-
++        
++        # Build the final output
+         for i, parts in enumerate(o1):
+             lengths.append(len(parts[flag[i]]))
+             for j in range(n_newlines):
+                 if j+1 <= len(parts):
+                     if j >= len(strs):
+-                        strs.append(' ' * (sum(lengths[:-1]) +
+-                                           3*(len(lengths)-1)))
++                        strs.append(' ' * (sum(lengths[:-1]) + 3*(len(lengths)-1)))
+                     if j == flag[i]:
+                         strs[flag[i]] += parts[flag[i]] + ' + '
+                     else:
+-                        strs[j] += parts[j] + ' '*(lengths[-1] -
+-                                                   len(parts[j])+
+-                                                   3)
++                        strs[j] += parts[j] + ' '*(lengths[-1] - len(parts[j]) + 3)
+                 else:
+                     if j >= len(strs):
+-                        strs.append(' ' * (sum(lengths[:-1]) +
+-                                           3*(len(lengths)-1)))
++                        strs.append(' ' * (sum(lengths[:-1]) + 3*(len(lengths)-1)))
+                     strs[j] += ' '*(lengths[-1]+3)
+ 
+         return prettyForm('\n'.join([s[:-3] for s in strs]))
+2025-05-14 14:25:25,925 - INFO - Grading answer for sympy__sympy-23191...
+2025-05-14 14:25:25,925 - INFO - report: {'sympy__sympy-23191': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_issue_23058']}, 'PASS_TO_PASS': {'success': ['test_str_printing', 'test_latex_printing'], 'failure': ['test_pretty_print_unicode_v']}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for sympy__sympy-23191: resolved: False
+2025-05-14 14:25:25,926 - INFO - Attempting to stop container sweb.eval.sympy__sympy-23191.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:25:41,093 - INFO - Attempting to remove container sweb.eval.sympy__sympy-23191.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:25:41,121 - INFO - Container sweb.eval.sympy__sympy-23191.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:25:41,121 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.sympy_1776_sympy-23191:latest...
+2025-05-14 14:25:41,134 - INFO - Image swebench/sweb.eval.x86_64.sympy_1776_sympy-23191:latest removed.

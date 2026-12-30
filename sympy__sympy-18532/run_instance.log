@@ -1,0 +1,49 @@
+2025-05-14 14:22:52,536 - INFO - Creating container for sympy__sympy-18532...
+2025-05-14 14:22:52,612 - INFO - Container for sympy__sympy-18532 created: 1023d14c8e3c33fc43f66c118e37a75f46e53cf836aff868926e92f47db2068d
+2025-05-14 14:22:52,861 - INFO - Container for sympy__sympy-18532 started: 1023d14c8e3c33fc43f66c118e37a75f46e53cf836aff868926e92f47db2068d
+2025-05-14 14:22:52,861 - INFO - Intermediate patch for sympy__sympy-18532 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-18532/patch.diff, now applying to container...
+2025-05-14 14:22:53,010 - INFO - >>>>> Applied Patch:
+Checking patch sympy/core/basic.py...
+Applied patch sympy/core/basic.py cleanly.
+
+2025-05-14 14:22:54,978 - INFO - Git diff before:
+diff --git a/sympy/core/basic.py b/sympy/core/basic.py
+index 6866648d4e..131cef77fa 100644
+--- a/sympy/core/basic.py
++++ b/sympy/core/basic.py
+@@ -508,6 +508,10 @@ def atoms(self, *types):
+         result = set()
+         for expr in preorder_traversal(self):
+             if isinstance(expr, types):
++                # If no specific types are given and we're looking for Atoms,
++                # only include objects with no args (true leaf nodes)
++                if types == (Atom,) and expr.args:
++                    continue
+                 result.add(expr)
+         return result
+2025-05-14 14:22:54,978 - INFO - Eval script for sympy__sympy-18532 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-18532/eval.sh; copying to container...
+2025-05-14 14:22:59,404 - INFO - Test runtime: 4.37 seconds
+2025-05-14 14:22:59,405 - INFO - Test output for sympy__sympy-18532 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-18532/test_output.txt
+2025-05-14 14:22:59,460 - INFO - Git diff after:
+diff --git a/sympy/core/basic.py b/sympy/core/basic.py
+index 6866648d4e..131cef77fa 100644
+--- a/sympy/core/basic.py
++++ b/sympy/core/basic.py
+@@ -508,6 +508,10 @@ def atoms(self, *types):
+         result = set()
+         for expr in preorder_traversal(self):
+             if isinstance(expr, types):
++                # If no specific types are given and we're looking for Atoms,
++                # only include objects with no args (true leaf nodes)
++                if types == (Atom,) and expr.args:
++                    continue
+                 result.add(expr)
+         return result
+2025-05-14 14:22:59,461 - INFO - Grading answer for sympy__sympy-18532...
+2025-05-14 14:22:59,461 - INFO - report: {'sympy__sympy-18532': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_sizeof', 'test_atoms']}, 'PASS_TO_PASS': {'success': ['test_alignof', 'test_CommaOperator', 'test_goto_Label', 'test_PreDecrement', 'test_PostDecrement', 'test_PreIncrement', 'test_PostIncrement', 'test_struct', 'test__aresame', 'test_structure', 'test_equality', 'test_matches_basic', 'test_has', 'test_subs', 'test_subs_with_unicode_symbols', 'test_free_symbols_empty', 'test_doit', 'test_S', 'test_xreplace', 'test_preorder_traversal', 'test_sorted_args', 'test_call', 'test_rewrite', 'test_literal_evalf_is_number_is_zero_is_comparable', 'test_as_Basic', 'test_atomic', 'test_as_dummy', 'test_canonical_variables'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for sympy__sympy-18532: resolved: False
+2025-05-14 14:22:59,461 - INFO - Attempting to stop container sweb.eval.sympy__sympy-18532.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:23:14,622 - INFO - Attempting to remove container sweb.eval.sympy__sympy-18532.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:23:14,652 - INFO - Container sweb.eval.sympy__sympy-18532.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:23:14,652 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.sympy_1776_sympy-18532:latest...
+2025-05-14 14:23:14,666 - INFO - Image swebench/sweb.eval.x86_64.sympy_1776_sympy-18532:latest removed.
