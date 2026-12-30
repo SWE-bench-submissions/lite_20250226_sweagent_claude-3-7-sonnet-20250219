@@ -1,0 +1,120 @@
+2025-05-14 14:18:37,954 - INFO - Creating container for scikit-learn__scikit-learn-25747...
+2025-05-14 14:18:38,003 - INFO - Container for scikit-learn__scikit-learn-25747 created: 0c7618857207693fe172d69c4b33d0b931b8d01bf1c7ea437d5e7646bc802a58
+2025-05-14 14:18:38,162 - INFO - Container for scikit-learn__scikit-learn-25747 started: 0c7618857207693fe172d69c4b33d0b931b8d01bf1c7ea437d5e7646bc802a58
+2025-05-14 14:18:38,162 - INFO - Intermediate patch for scikit-learn__scikit-learn-25747 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/scikit-learn__scikit-learn-25747/patch.diff, now applying to container...
+2025-05-14 14:18:38,255 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:10: trailing whitespace.
+            
+/tmp/patch.diff:18: trailing whitespace.
+            
+/tmp/patch.diff:41: trailing whitespace.
+    
+Checking patch sklearn/pipeline.py...
+Checking patch sklearn/utils/_set_output.py...
+Applied patch sklearn/pipeline.py cleanly.
+Applied patch sklearn/utils/_set_output.py cleanly.
+warning: 3 lines add whitespace errors.
+
+2025-05-14 14:18:39,816 - INFO - Git diff before:
+diff --git a/sklearn/pipeline.py b/sklearn/pipeline.py
+index 94d9465d7..c18eb66c1 100644
+--- a/sklearn/pipeline.py
++++ b/sklearn/pipeline.py
+@@ -1280,7 +1280,21 @@ class FeatureUnion(TransformerMixin, _BaseComposition):
+         config = _get_output_config("transform", self)
+         if config["dense"] == "pandas" and all(hasattr(X, "iloc") for X in Xs):
+             pd = check_pandas_support("transform")
+-            return pd.concat(Xs, axis=1)
++            
++            # Convert any Series to DataFrame before concatenation
++            Xs_converted = []
++            for X in Xs:
++                if isinstance(X, pd.Series):
++                    Xs_converted.append(pd.DataFrame(X))
++                else:
++                    Xs_converted.append(X)
++            
++            # Use axis=1 to concatenate horizontally and ignore_index=False to preserve indices
++            try:
++                return pd.concat(Xs_converted, axis=1)
++            except ValueError:
++                # If indices don't align, try with ignore_index=True
++                return pd.concat(Xs_converted, axis=1, ignore_index=True)
+ 
+         if any(sparse.issparse(f) for f in Xs):
+             Xs = sparse.hstack(Xs).tocsr()
+diff --git a/sklearn/utils/_set_output.py b/sklearn/utils/_set_output.py
+index 335773c6a..cf0083fcf 100644
+--- a/sklearn/utils/_set_output.py
++++ b/sklearn/utils/_set_output.py
+@@ -55,9 +55,14 @@ def _wrap_in_pandas_container(
+     if isinstance(data_to_wrap, pd.DataFrame):
+         if columns is not None:
+             data_to_wrap.columns = columns
+-        if index is not None:
++        # Only set the index if the lengths match to avoid ValueError
++        if index is not None and len(data_to_wrap) == len(index):
+             data_to_wrap.index = index
+         return data_to_wrap
++    
++    # For pandas Series, convert to DataFrame but keep original index
++    if isinstance(data_to_wrap, pd.Series):
++        return pd.DataFrame(data_to_wrap)
+ 
+     return pd.DataFrame(data_to_wrap, index=index, columns=columns)
+2025-05-14 14:18:39,816 - INFO - Eval script for scikit-learn__scikit-learn-25747 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/scikit-learn__scikit-learn-25747/eval.sh; copying to container...
+2025-05-14 14:20:34,732 - INFO - Test runtime: 114.87 seconds
+2025-05-14 14:20:34,732 - INFO - Test output for scikit-learn__scikit-learn-25747 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/scikit-learn__scikit-learn-25747/test_output.txt
+2025-05-14 14:20:34,779 - INFO - Git diff after:
+diff --git a/sklearn/pipeline.py b/sklearn/pipeline.py
+index 94d9465d7..c18eb66c1 100644
+--- a/sklearn/pipeline.py
++++ b/sklearn/pipeline.py
+@@ -1280,7 +1280,21 @@ class FeatureUnion(TransformerMixin, _BaseComposition):
+         config = _get_output_config("transform", self)
+         if config["dense"] == "pandas" and all(hasattr(X, "iloc") for X in Xs):
+             pd = check_pandas_support("transform")
+-            return pd.concat(Xs, axis=1)
++            
++            # Convert any Series to DataFrame before concatenation
++            Xs_converted = []
++            for X in Xs:
++                if isinstance(X, pd.Series):
++                    Xs_converted.append(pd.DataFrame(X))
++                else:
++                    Xs_converted.append(X)
++            
++            # Use axis=1 to concatenate horizontally and ignore_index=False to preserve indices
++            try:
++                return pd.concat(Xs_converted, axis=1)
++            except ValueError:
++                # If indices don't align, try with ignore_index=True
++                return pd.concat(Xs_converted, axis=1, ignore_index=True)
+ 
+         if any(sparse.issparse(f) for f in Xs):
+             Xs = sparse.hstack(Xs).tocsr()
+diff --git a/sklearn/utils/_set_output.py b/sklearn/utils/_set_output.py
+index 335773c6a..cf0083fcf 100644
+--- a/sklearn/utils/_set_output.py
++++ b/sklearn/utils/_set_output.py
+@@ -55,9 +55,14 @@ def _wrap_in_pandas_container(
+     if isinstance(data_to_wrap, pd.DataFrame):
+         if columns is not None:
+             data_to_wrap.columns = columns
+-        if index is not None:
++        # Only set the index if the lengths match to avoid ValueError
++        if index is not None and len(data_to_wrap) == len(index):
+             data_to_wrap.index = index
+         return data_to_wrap
++    
++    # For pandas Series, convert to DataFrame but keep original index
++    if isinstance(data_to_wrap, pd.Series):
++        return pd.DataFrame(data_to_wrap)
+ 
+     return pd.DataFrame(data_to_wrap, index=index, columns=columns)
+2025-05-14 14:20:34,780 - INFO - Grading answer for scikit-learn__scikit-learn-25747...
+2025-05-14 14:20:34,781 - INFO - report: {'scikit-learn__scikit-learn-25747': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['sklearn/utils/tests/test_set_output.py::test_set_output_pandas_keep_index']}, 'PASS_TO_PASS': {'success': ['sklearn/utils/tests/test_set_output.py::test__wrap_in_pandas_container_dense', 'sklearn/utils/tests/test_set_output.py::test__wrap_in_pandas_container_dense_update_columns_and_index', 'sklearn/utils/tests/test_set_output.py::test__wrap_in_pandas_container_error_validation', 'sklearn/utils/tests/test_set_output.py::test__safe_set_output', 'sklearn/utils/tests/test_set_output.py::test_set_output_mixin', 'sklearn/utils/tests/test_set_output.py::test__safe_set_output_error', 'sklearn/utils/tests/test_set_output.py::test_set_output_method', 'sklearn/utils/tests/test_set_output.py::test_set_output_method_error', 'sklearn/utils/tests/test_set_output.py::test__get_output_config', 'sklearn/utils/tests/test_set_output.py::test_get_output_auto_wrap_false', 'sklearn/utils/tests/test_set_output.py::test_auto_wrap_output_keys_errors_with_incorrect_input', 'sklearn/utils/tests/test_set_output.py::test_set_output_mixin_custom_mixin', 'sklearn/utils/tests/test_set_output.py::test__wrap_in_pandas_container_column_errors', 'sklearn/utils/tests/test_set_output.py::test_set_output_mro'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for scikit-learn__scikit-learn-25747: resolved: False
+2025-05-14 14:20:34,781 - INFO - Attempting to stop container sweb.eval.scikit-learn__scikit-learn-25747.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:20:49,958 - INFO - Attempting to remove container sweb.eval.scikit-learn__scikit-learn-25747.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:20:49,981 - INFO - Container sweb.eval.scikit-learn__scikit-learn-25747.250226_0523_ebony_loon_eval_250514 removed.

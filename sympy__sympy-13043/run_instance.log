@@ -1,0 +1,107 @@
+2025-05-14 14:20:23,549 - INFO - Creating container for sympy__sympy-13043...
+2025-05-14 14:20:23,602 - INFO - Container for sympy__sympy-13043 created: 310aee61bc843006fd50edd415851a0b55bfe5803684dc08811d209711e63604
+2025-05-14 14:20:23,783 - INFO - Container for sympy__sympy-13043 started: 310aee61bc843006fd50edd415851a0b55bfe5803684dc08811d209711e63604
+2025-05-14 14:20:23,783 - INFO - Intermediate patch for sympy__sympy-13043 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-13043/patch.diff, now applying to container...
+2025-05-14 14:20:23,889 - INFO - >>>>> Applied Patch:
+Checking patch sympy/integrals/intpoly.py...
+Applied patch sympy/integrals/intpoly.py cleanly.
+
+2025-05-14 14:20:25,346 - INFO - Git diff before:
+diff --git a/sympy/integrals/intpoly.py b/sympy/integrals/intpoly.py
+index fc72bd206f..bd155243d4 100644
+--- a/sympy/integrals/intpoly.py
++++ b/sympy/integrals/intpoly.py
+@@ -546,8 +546,9 @@ def decompose(expr, separate=False):
+ 
+     Optional Parameters :
+ 
+-    separate : If True then simply return a list of the constituent monomials
+-               If not then break up the polynomial into constituent homogeneous
++    separate : If True then return a sorted list of the constituent monomials
++               (sorted by string representation for consistent ordering).
++               If False then break up the polynomial into constituent homogeneous
+                polynomials.
+     Examples
+     ========
+@@ -556,7 +557,7 @@ def decompose(expr, separate=False):
+     >>> decompose(x**2 + x*y + x + y + x**3*y**2 + y**5)
+     {1: x + y, 2: x**2 + x*y, 5: x**3*y**2 + y**5}
+     >>> decompose(x**2 + x*y + x + y + x**3*y**2 + y**5, True)
+-    [x, y, x**2, y**5, x*y, x**3*y**2]
++    [x, x**2, x**3*y**2, x*y, y, y**5]
+     """
+     expr = S(expr)
+     poly_dict = {}
+@@ -569,7 +570,8 @@ def decompose(expr, separate=False):
+             degrees = [(sum(degree_list(monom, *symbols)), monom)
+                        for monom in expr.args]
+             if separate:
+-                return [monom[1] for monom in degrees]
++                # Sort by string representation to ensure consistent ordering
++                return sorted([monom[1] for monom in degrees], key=str)
+             else:
+                 for monom in degrees:
+                     degree, term = monom
+@@ -593,7 +595,8 @@ def decompose(expr, separate=False):
+         poly_dict[0] = expr
+ 
+     if separate:
+-        return list(poly_dict.values())
++        # Sort by string representation to ensure consistent ordering
++        return sorted(poly_dict.values(), key=str)
+     return poly_dict
+2025-05-14 14:20:25,346 - INFO - Eval script for sympy__sympy-13043 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-13043/eval.sh; copying to container...
+2025-05-14 14:20:28,838 - INFO - Test runtime: 3.45 seconds
+2025-05-14 14:20:28,838 - INFO - Test output for sympy__sympy-13043 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-13043/test_output.txt
+2025-05-14 14:20:28,881 - INFO - Git diff after:
+diff --git a/sympy/integrals/intpoly.py b/sympy/integrals/intpoly.py
+index fc72bd206f..bd155243d4 100644
+--- a/sympy/integrals/intpoly.py
++++ b/sympy/integrals/intpoly.py
+@@ -546,8 +546,9 @@ def decompose(expr, separate=False):
+ 
+     Optional Parameters :
+ 
+-    separate : If True then simply return a list of the constituent monomials
+-               If not then break up the polynomial into constituent homogeneous
++    separate : If True then return a sorted list of the constituent monomials
++               (sorted by string representation for consistent ordering).
++               If False then break up the polynomial into constituent homogeneous
+                polynomials.
+     Examples
+     ========
+@@ -556,7 +557,7 @@ def decompose(expr, separate=False):
+     >>> decompose(x**2 + x*y + x + y + x**3*y**2 + y**5)
+     {1: x + y, 2: x**2 + x*y, 5: x**3*y**2 + y**5}
+     >>> decompose(x**2 + x*y + x + y + x**3*y**2 + y**5, True)
+-    [x, y, x**2, y**5, x*y, x**3*y**2]
++    [x, x**2, x**3*y**2, x*y, y, y**5]
+     """
+     expr = S(expr)
+     poly_dict = {}
+@@ -569,7 +570,8 @@ def decompose(expr, separate=False):
+             degrees = [(sum(degree_list(monom, *symbols)), monom)
+                        for monom in expr.args]
+             if separate:
+-                return [monom[1] for monom in degrees]
++                # Sort by string representation to ensure consistent ordering
++                return sorted([monom[1] for monom in degrees], key=str)
+             else:
+                 for monom in degrees:
+                     degree, term = monom
+@@ -593,7 +595,8 @@ def decompose(expr, separate=False):
+         poly_dict[0] = expr
+ 
+     if separate:
+-        return list(poly_dict.values())
++        # Sort by string representation to ensure consistent ordering
++        return sorted(poly_dict.values(), key=str)
+     return poly_dict
+2025-05-14 14:20:28,881 - INFO - Grading answer for sympy__sympy-13043...
+2025-05-14 14:20:28,886 - INFO - report: {'sympy__sympy-13043': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_decompose']}, 'PASS_TO_PASS': {'success': ['test_best_origin'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for sympy__sympy-13043: resolved: False
+2025-05-14 14:20:28,886 - INFO - Attempting to stop container sweb.eval.sympy__sympy-13043.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:20:44,029 - INFO - Attempting to remove container sweb.eval.sympy__sympy-13043.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:20:44,049 - INFO - Container sweb.eval.sympy__sympy-13043.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:20:44,049 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.sympy_1776_sympy-13043:latest...
+2025-05-14 14:20:44,060 - INFO - Image swebench/sweb.eval.x86_64.sympy_1776_sympy-13043:latest removed.

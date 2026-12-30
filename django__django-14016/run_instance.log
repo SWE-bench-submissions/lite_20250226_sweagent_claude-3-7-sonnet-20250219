@@ -1,0 +1,66 @@
+2025-05-14 14:01:51,277 - INFO - Creating container for django__django-14016...
+2025-05-14 14:01:51,636 - INFO - Container for django__django-14016 created: 3ef59b0705f0a3e14f620286919dff2edf9f5a9200945676566a47c166412166
+2025-05-14 14:01:51,954 - INFO - Container for django__django-14016 started: 3ef59b0705f0a3e14f620286919dff2edf9f5a9200945676566a47c166412166
+2025-05-14 14:01:51,954 - INFO - Intermediate patch for django__django-14016 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-14016/patch.diff, now applying to container...
+2025-05-14 14:01:52,090 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:17: trailing whitespace.
+        
+Checking patch django/db/models/query_utils.py...
+Applied patch django/db/models/query_utils.py cleanly.
+warning: 1 line adds whitespace errors.
+
+2025-05-14 14:02:05,818 - INFO - Git diff before:
+diff --git a/django/db/models/query_utils.py b/django/db/models/query_utils.py
+index c2623f099f..70a3e35baa 100644
+--- a/django/db/models/query_utils.py
++++ b/django/db/models/query_utils.py
+@@ -38,7 +38,15 @@ class Q(tree.Node):
+     conditional = True
+ 
+     def __init__(self, *args, _connector=None, _negated=False, **kwargs):
+-        super().__init__(children=[*args, *sorted(kwargs.items())], connector=_connector, negated=_negated)
++        # Convert any non-pickleable values in kwargs to pickleable types
++        processed_kwargs = {}
++        for key, value in kwargs.items():
++            # Handle dict_keys, dict_values, and other non-pickleable iterables
++            if hasattr(value, '__iter__') and not isinstance(value, (str, bytes, dict, list, tuple, set, frozenset)):
++                value = list(value)
++            processed_kwargs[key] = value
++        
++        super().__init__(children=[*args, *sorted(processed_kwargs.items())], connector=_connector, negated=_negated)
+ 
+     def _combine(self, other, conn):
+         if not isinstance(other, Q):
+2025-05-14 14:02:05,818 - INFO - Eval script for django__django-14016 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-14016/eval.sh; copying to container...
+2025-05-14 14:02:11,593 - INFO - Test runtime: 5.73 seconds
+2025-05-14 14:02:11,593 - INFO - Test output for django__django-14016 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-14016/test_output.txt
+2025-05-14 14:02:11,639 - INFO - Git diff after:
+diff --git a/django/db/models/query_utils.py b/django/db/models/query_utils.py
+index c2623f099f..70a3e35baa 100644
+--- a/django/db/models/query_utils.py
++++ b/django/db/models/query_utils.py
+@@ -38,7 +38,15 @@ class Q(tree.Node):
+     conditional = True
+ 
+     def __init__(self, *args, _connector=None, _negated=False, **kwargs):
+-        super().__init__(children=[*args, *sorted(kwargs.items())], connector=_connector, negated=_negated)
++        # Convert any non-pickleable values in kwargs to pickleable types
++        processed_kwargs = {}
++        for key, value in kwargs.items():
++            # Handle dict_keys, dict_values, and other non-pickleable iterables
++            if hasattr(value, '__iter__') and not isinstance(value, (str, bytes, dict, list, tuple, set, frozenset)):
++                value = list(value)
++            processed_kwargs[key] = value
++        
++        super().__init__(children=[*args, *sorted(processed_kwargs.items())], connector=_connector, negated=_negated)
+ 
+     def _combine(self, other, conn):
+         if not isinstance(other, Q):
+2025-05-14 14:02:11,639 - INFO - Grading answer for django__django-14016...
+2025-05-14 14:02:11,640 - INFO - report: {'django__django-14016': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_combine_and_empty (queries.test_q.QTests)', 'test_combine_or_empty (queries.test_q.QTests)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_combine_and_both_empty (queries.test_q.QTests)', 'test_combine_not_q_object (queries.test_q.QTests)', 'test_combine_or_both_empty (queries.test_q.QTests)', 'test_deconstruct (queries.test_q.QTests)', 'test_deconstruct_and (queries.test_q.QTests)', 'test_deconstruct_multiple_kwargs (queries.test_q.QTests)', 'test_deconstruct_negated (queries.test_q.QTests)', 'test_deconstruct_nested (queries.test_q.QTests)', 'test_deconstruct_or (queries.test_q.QTests)', 'test_reconstruct (queries.test_q.QTests)', 'test_reconstruct_and (queries.test_q.QTests)', 'test_reconstruct_negated (queries.test_q.QTests)', 'test_reconstruct_or (queries.test_q.QTests)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-14016: resolved: True
+2025-05-14 14:02:11,640 - INFO - Attempting to stop container sweb.eval.django__django-14016.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:02:28,719 - INFO - Attempting to remove container sweb.eval.django__django-14016.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:02:28,790 - INFO - Container sweb.eval.django__django-14016.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:02:28,790 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.django_1776_django-14016:latest...
+2025-05-14 14:02:28,832 - INFO - Image swebench/sweb.eval.x86_64.django_1776_django-14016:latest removed.

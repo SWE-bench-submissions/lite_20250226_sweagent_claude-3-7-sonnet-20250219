@@ -1,0 +1,69 @@
+2025-05-14 14:20:09,521 - INFO - Creating container for sympy__sympy-12481...
+2025-05-14 14:20:09,591 - INFO - Container for sympy__sympy-12481 created: 097b5400e6644affd7ed5b4c87903757559bf8b2a26f4f7579a293f4723d7607
+2025-05-14 14:20:09,809 - INFO - Container for sympy__sympy-12481 started: 097b5400e6644affd7ed5b4c87903757559bf8b2a26f4f7579a293f4723d7607
+2025-05-14 14:20:09,809 - INFO - Intermediate patch for sympy__sympy-12481 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-12481/patch.diff, now applying to container...
+2025-05-14 14:20:09,917 - INFO - >>>>> Applied Patch:
+Checking patch sympy/combinatorics/permutations.py...
+Applied patch sympy/combinatorics/permutations.py cleanly.
+
+2025-05-14 14:20:11,402 - INFO - Git diff before:
+diff --git a/sympy/combinatorics/permutations.py b/sympy/combinatorics/permutations.py
+index 136ed5a478..39b1eba156 100644
+--- a/sympy/combinatorics/permutations.py
++++ b/sympy/combinatorics/permutations.py
+@@ -897,8 +897,18 @@ def __new__(cls, *args, **kwargs):
+         temp = flatten(args)
+         if has_dups(temp):
+             if is_cycle:
+-                raise ValueError('there were repeated elements; to resolve '
+-                'cycles use Cycle%s.' % ''.join([str(tuple(c)) for c in args]))
++                # Instead of raising an error, we'll use Cycle to handle non-disjoint cycles
++                c = Cycle()
++                for ci in args:
++                    c = c(*ci)
++                aform = c.list()
++                if size and size > len(aform):
++                    aform.extend(list(range(len(aform), size)))
++                size = len(aform)
++                obj = Basic.__new__(cls, aform)
++                obj._array_form = aform
++                obj._size = size
++                return obj
+             else:
+                 raise ValueError('there were repeated elements.')
+         temp = set(temp)
+2025-05-14 14:20:11,403 - INFO - Eval script for sympy__sympy-12481 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-12481/eval.sh; copying to container...
+2025-05-14 14:20:15,208 - INFO - Test runtime: 3.76 seconds
+2025-05-14 14:20:15,208 - INFO - Test output for sympy__sympy-12481 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/sympy__sympy-12481/test_output.txt
+2025-05-14 14:20:15,254 - INFO - Git diff after:
+diff --git a/sympy/combinatorics/permutations.py b/sympy/combinatorics/permutations.py
+index 136ed5a478..39b1eba156 100644
+--- a/sympy/combinatorics/permutations.py
++++ b/sympy/combinatorics/permutations.py
+@@ -897,8 +897,18 @@ def __new__(cls, *args, **kwargs):
+         temp = flatten(args)
+         if has_dups(temp):
+             if is_cycle:
+-                raise ValueError('there were repeated elements; to resolve '
+-                'cycles use Cycle%s.' % ''.join([str(tuple(c)) for c in args]))
++                # Instead of raising an error, we'll use Cycle to handle non-disjoint cycles
++                c = Cycle()
++                for ci in args:
++                    c = c(*ci)
++                aform = c.list()
++                if size and size > len(aform):
++                    aform.extend(list(range(len(aform), size)))
++                size = len(aform)
++                obj = Basic.__new__(cls, aform)
++                obj._array_form = aform
++                obj._size = size
++                return obj
+             else:
+                 raise ValueError('there were repeated elements.')
+         temp = set(temp)
+2025-05-14 14:20:15,254 - INFO - Grading answer for sympy__sympy-12481...
+2025-05-14 14:20:15,255 - INFO - report: {'sympy__sympy-12481': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_args'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_Permutation', 'test_josephus', 'test_ranking', 'test_mul', 'test_Cycle', 'test_from_sequence', 'test_printing_cyclic'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for sympy__sympy-12481: resolved: True
+2025-05-14 14:20:15,255 - INFO - Attempting to stop container sweb.eval.sympy__sympy-12481.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:20:30,371 - INFO - Attempting to remove container sweb.eval.sympy__sympy-12481.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:20:30,386 - INFO - Container sweb.eval.sympy__sympy-12481.250226_0523_ebony_loon_eval_250514 removed.

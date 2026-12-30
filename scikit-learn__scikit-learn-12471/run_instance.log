@@ -1,0 +1,177 @@
+2025-05-14 14:17:46,544 - INFO - Creating container for scikit-learn__scikit-learn-12471...
+2025-05-14 14:17:46,605 - INFO - Container for scikit-learn__scikit-learn-12471 created: b6d4f64155b761510f14edacf85a7b07fb492b647079b31ffb0c13a58de25839
+2025-05-14 14:17:46,756 - INFO - Container for scikit-learn__scikit-learn-12471 started: b6d4f64155b761510f14edacf85a7b07fb492b647079b31ffb0c13a58de25839
+2025-05-14 14:17:46,756 - INFO - Intermediate patch for scikit-learn__scikit-learn-12471 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/scikit-learn__scikit-learn-12471/patch.diff, now applying to container...
+2025-05-14 14:17:46,856 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:26: trailing whitespace.
+            
+/tmp/patch.diff:29: trailing whitespace.
+            if (handle_unknown == 'ignore' and 
+/tmp/patch.diff:30: trailing whitespace.
+                hasattr(Xi, 'dtype') and 
+/tmp/patch.diff:36: trailing whitespace.
+                
+/tmp/patch.diff:48: trailing whitespace.
+                
+Checking patch sklearn/preprocessing/_encoders.py...
+Applied patch sklearn/preprocessing/_encoders.py cleanly.
+warning: squelched 2 whitespace errors
+warning: 7 lines add whitespace errors.
+
+2025-05-14 14:17:48,060 - INFO - Git diff before:
+diff --git a/sklearn/preprocessing/_encoders.py b/sklearn/preprocessing/_encoders.py
+index 1e05aba59..69d88e04a 100644
+--- a/sklearn/preprocessing/_encoders.py
++++ b/sklearn/preprocessing/_encoders.py
+@@ -97,23 +97,51 @@ class _BaseEncoder(BaseEstimator, TransformerMixin):
+ 
+         for i in range(n_features):
+             Xi = X[:, i]
+-            diff, valid_mask = _encode_check_unknown(Xi, self.categories_[i],
+-                                                     return_mask=True)
+-
+-            if not np.all(valid_mask):
+-                if handle_unknown == 'error':
+-                    msg = ("Found unknown categories {0} in column {1}"
+-                           " during transform".format(diff, i))
+-                    raise ValueError(msg)
+-                else:
+-                    # Set the problematic rows to an acceptable value and
+-                    # continue `The rows are marked `X_mask` and will be
+-                    # removed later.
+-                    X_mask[:, i] = valid_mask
+-                    Xi = Xi.copy()
+-                    Xi[~valid_mask] = self.categories_[i][0]
+-            _, encoded = _encode(Xi, self.categories_[i], encode=True)
+-            X_int[:, i] = encoded
++            
++            # For string arrays, always convert to object dtype to avoid truncation issues
++            # when handling unknown values
++            if (handle_unknown == 'ignore' and 
++                hasattr(Xi, 'dtype') and 
++                np.issubdtype(Xi.dtype, np.character)):
++                # Create a copy with object dtype to avoid truncation
++                Xi_object = np.array(Xi, dtype=np.object)
++                diff, valid_mask = _encode_check_unknown(Xi_object, self.categories_[i],
++                                                        return_mask=True)
++                
++                if not np.all(valid_mask):
++                    if handle_unknown == 'error':
++                        msg = ("Found unknown categories {0} in column {1}"
++                               " during transform".format(diff, i))
++                        raise ValueError(msg)
++                    else:
++                        # Set the problematic rows to an acceptable value and
++                        # continue. The rows are marked `X_mask` and will be
++                        # removed later.
++                        X_mask[:, i] = valid_mask
++                        Xi_object[~valid_mask] = self.categories_[i][0]
++                
++                _, encoded = _encode(Xi_object, self.categories_[i], encode=True)
++                X_int[:, i] = encoded
++            else:
++                # Original behavior for non-string arrays
++                diff, valid_mask = _encode_check_unknown(Xi, self.categories_[i],
++                                                        return_mask=True)
++                
++                if not np.all(valid_mask):
++                    if handle_unknown == 'error':
++                        msg = ("Found unknown categories {0} in column {1}"
++                               " during transform".format(diff, i))
++                        raise ValueError(msg)
++                    else:
++                        # Set the problematic rows to an acceptable value and
++                        # continue. The rows are marked `X_mask` and will be
++                        # removed later.
++                        X_mask[:, i] = valid_mask
++                        Xi = Xi.copy()
++                        Xi[~valid_mask] = self.categories_[i][0]
++                
++                _, encoded = _encode(Xi, self.categories_[i], encode=True)
++                X_int[:, i] = encoded
+ 
+         return X_int, X_mask
+2025-05-14 14:17:48,061 - INFO - Eval script for scikit-learn__scikit-learn-12471 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/scikit-learn__scikit-learn-12471/eval.sh; copying to container...
+2025-05-14 14:17:51,053 - INFO - Test runtime: 2.95 seconds
+2025-05-14 14:17:51,053 - INFO - Test output for scikit-learn__scikit-learn-12471 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/scikit-learn__scikit-learn-12471/test_output.txt
+2025-05-14 14:17:51,092 - INFO - Git diff after:
+diff --git a/sklearn/preprocessing/_encoders.py b/sklearn/preprocessing/_encoders.py
+index 1e05aba59..69d88e04a 100644
+--- a/sklearn/preprocessing/_encoders.py
++++ b/sklearn/preprocessing/_encoders.py
+@@ -97,23 +97,51 @@ class _BaseEncoder(BaseEstimator, TransformerMixin):
+ 
+         for i in range(n_features):
+             Xi = X[:, i]
+-            diff, valid_mask = _encode_check_unknown(Xi, self.categories_[i],
+-                                                     return_mask=True)
+-
+-            if not np.all(valid_mask):
+-                if handle_unknown == 'error':
+-                    msg = ("Found unknown categories {0} in column {1}"
+-                           " during transform".format(diff, i))
+-                    raise ValueError(msg)
+-                else:
+-                    # Set the problematic rows to an acceptable value and
+-                    # continue `The rows are marked `X_mask` and will be
+-                    # removed later.
+-                    X_mask[:, i] = valid_mask
+-                    Xi = Xi.copy()
+-                    Xi[~valid_mask] = self.categories_[i][0]
+-            _, encoded = _encode(Xi, self.categories_[i], encode=True)
+-            X_int[:, i] = encoded
++            
++            # For string arrays, always convert to object dtype to avoid truncation issues
++            # when handling unknown values
++            if (handle_unknown == 'ignore' and 
++                hasattr(Xi, 'dtype') and 
++                np.issubdtype(Xi.dtype, np.character)):
++                # Create a copy with object dtype to avoid truncation
++                Xi_object = np.array(Xi, dtype=np.object)
++                diff, valid_mask = _encode_check_unknown(Xi_object, self.categories_[i],
++                                                        return_mask=True)
++                
++                if not np.all(valid_mask):
++                    if handle_unknown == 'error':
++                        msg = ("Found unknown categories {0} in column {1}"
++                               " during transform".format(diff, i))
++                        raise ValueError(msg)
++                    else:
++                        # Set the problematic rows to an acceptable value and
++                        # continue. The rows are marked `X_mask` and will be
++                        # removed later.
++                        X_mask[:, i] = valid_mask
++                        Xi_object[~valid_mask] = self.categories_[i][0]
++                
++                _, encoded = _encode(Xi_object, self.categories_[i], encode=True)
++                X_int[:, i] = encoded
++            else:
++                # Original behavior for non-string arrays
++                diff, valid_mask = _encode_check_unknown(Xi, self.categories_[i],
++                                                        return_mask=True)
++                
++                if not np.all(valid_mask):
++                    if handle_unknown == 'error':
++                        msg = ("Found unknown categories {0} in column {1}"
++                               " during transform".format(diff, i))
++                        raise ValueError(msg)
++                    else:
++                        # Set the problematic rows to an acceptable value and
++                        # continue. The rows are marked `X_mask` and will be
++                        # removed later.
++                        X_mask[:, i] = valid_mask
++                        Xi = Xi.copy()
++                        Xi[~valid_mask] = self.categories_[i][0]
++                
++                _, encoded = _encode(Xi, self.categories_[i], encode=True)
++                X_int[:, i] = encoded
+ 
+         return X_int, X_mask
+2025-05-14 14:17:51,092 - INFO - Grading answer for scikit-learn__scikit-learn-12471...
+2025-05-14 14:17:51,092 - INFO - report: {'scikit-learn__scikit-learn-12471': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_handle_unknown_strings'], 'failure': []}, 'PASS_TO_PASS': {'success': ['sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_sparse', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_dense', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_deprecationwarnings', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_force_new_behaviour', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_categorical_features', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_handle_unknown', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_not_fitted', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_no_categorical_features', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_dtype[int32-int32]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_dtype[int32-float32]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_dtype[int32-float64]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_dtype[float32-int32]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_dtype[float32-float32]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_dtype[float32-float64]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_dtype[float64-int32]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_dtype[float64-float32]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_dtype[float64-float64]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_dtype_pandas[int32]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_dtype_pandas[float32]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_dtype_pandas[float64]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_set_params', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder[mixed]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder[numeric]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder[object]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_inverse', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_categories[mixed]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_categories[numeric]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_categories[object]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_categories[string]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_specified_categories[object]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_specified_categories[numeric]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_specified_categories[object-string-cat]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_unsorted_categories', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_specified_categories_mixed_columns', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_pandas', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_feature_names', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_feature_names_unicode', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_raise_missing[error-numeric]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_raise_missing[error-object]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_raise_missing[ignore-numeric]', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_raise_missing[ignore-object]', 'sklearn/preprocessing/tests/test_encoders.py::test_ordinal_encoder[mixed]', 'sklearn/preprocessing/tests/test_encoders.py::test_ordinal_encoder[numeric]', 'sklearn/preprocessing/tests/test_encoders.py::test_ordinal_encoder[object]', 'sklearn/preprocessing/tests/test_encoders.py::test_ordinal_encoder_specified_categories[object]', 'sklearn/preprocessing/tests/test_encoders.py::test_ordinal_encoder_specified_categories[numeric]', 'sklearn/preprocessing/tests/test_encoders.py::test_ordinal_encoder_specified_categories[object-string-cat]', 'sklearn/preprocessing/tests/test_encoders.py::test_ordinal_encoder_inverse', 'sklearn/preprocessing/tests/test_encoders.py::test_ordinal_encoder_raise_missing[numeric]', 'sklearn/preprocessing/tests/test_encoders.py::test_ordinal_encoder_raise_missing[object]', 'sklearn/preprocessing/tests/test_encoders.py::test_encoder_dtypes', 'sklearn/preprocessing/tests/test_encoders.py::test_encoder_dtypes_pandas', 'sklearn/preprocessing/tests/test_encoders.py::test_one_hot_encoder_warning'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for scikit-learn__scikit-learn-12471: resolved: True
+2025-05-14 14:17:51,092 - INFO - Attempting to stop container sweb.eval.scikit-learn__scikit-learn-12471.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:18:06,254 - INFO - Attempting to remove container sweb.eval.scikit-learn__scikit-learn-12471.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:18:06,269 - INFO - Container sweb.eval.scikit-learn__scikit-learn-12471.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:18:06,269 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-12471:latest...
+2025-05-14 14:18:06,280 - INFO - Image swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-12471:latest removed.

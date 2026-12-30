@@ -1,0 +1,97 @@
+2025-05-14 14:16:03,717 - INFO - Creating container for pylint-dev__pylint-6506...
+2025-05-14 14:16:03,776 - INFO - Container for pylint-dev__pylint-6506 created: 62e3aca6de339f41c3cdc14176e0f0650848c4b0e8d41854a1d6b294ed2d0274
+2025-05-14 14:16:03,933 - INFO - Container for pylint-dev__pylint-6506 started: 62e3aca6de339f41c3cdc14176e0f0650848c4b0e8d41854a1d6b294ed2d0274
+2025-05-14 14:16:03,933 - INFO - Intermediate patch for pylint-dev__pylint-6506 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pylint-dev__pylint-6506/patch.diff, now applying to container...
+2025-05-14 14:16:04,039 - INFO - >>>>> Applied Patch:
+Checking patch pylint/__init__.py...
+Checking patch pylint/config/config_initialization.py...
+Applied patch pylint/__init__.py cleanly.
+Applied patch pylint/config/config_initialization.py cleanly.
+
+2025-05-14 14:16:05,644 - INFO - Git diff before:
+diff --git a/pylint/__init__.py b/pylint/__init__.py
+index 3aa4b7f9d..40914b19c 100644
+--- a/pylint/__init__.py
++++ b/pylint/__init__.py
+@@ -20,11 +20,17 @@ def run_pylint(argv: Sequence[str] | None = None) -> None:
+     argv can be a sequence of strings normally supplied as arguments on the command line
+     """
+     from pylint.lint import Run as PylintRun
++    from pylint.config.exceptions import _UnrecognizedOptionError
+ 
+     try:
+         PylintRun(argv or sys.argv[1:])
+     except KeyboardInterrupt:
+         sys.exit(1)
++    except _UnrecognizedOptionError as exc:
++        # Handle unrecognized options gracefully
++        msg = ", ".join(exc.options)
++        print(f"Usage error: Unrecognized option(s): {msg}", file=sys.stderr)
++        sys.exit(32)
+ 
+ 
+ def run_epylint(argv: Sequence[str] | None = None) -> NoReturn:
+diff --git a/pylint/config/config_initialization.py b/pylint/config/config_initialization.py
+index 24e453a73..51f2ad71d 100644
+--- a/pylint/config/config_initialization.py
++++ b/pylint/config/config_initialization.py
+@@ -82,7 +82,9 @@ def _config_initialization(
+     if unrecognized_options:
+         msg = ", ".join(unrecognized_options)
+         linter.add_message("unrecognized-option", line=0, args=msg)
+-        raise _UnrecognizedOptionError(options=unrecognized_options)
++        # Instead of raising an exception, print a user-friendly error message and exit
++        print(f"Usage error: Unrecognized option(s): {msg}", file=sys.stderr)
++        sys.exit(32)
+ 
+     # Set the current module to configuration as we don't know where
+     # the --load-plugins key is coming from
+2025-05-14 14:16:05,644 - INFO - Eval script for pylint-dev__pylint-6506 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pylint-dev__pylint-6506/eval.sh; copying to container...
+2025-05-14 14:16:09,921 - INFO - Test runtime: 4.24 seconds
+2025-05-14 14:16:09,921 - INFO - Test output for pylint-dev__pylint-6506 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pylint-dev__pylint-6506/test_output.txt
+2025-05-14 14:16:09,966 - INFO - Git diff after:
+diff --git a/pylint/__init__.py b/pylint/__init__.py
+index 3aa4b7f9d..40914b19c 100644
+--- a/pylint/__init__.py
++++ b/pylint/__init__.py
+@@ -20,11 +20,17 @@ def run_pylint(argv: Sequence[str] | None = None) -> None:
+     argv can be a sequence of strings normally supplied as arguments on the command line
+     """
+     from pylint.lint import Run as PylintRun
++    from pylint.config.exceptions import _UnrecognizedOptionError
+ 
+     try:
+         PylintRun(argv or sys.argv[1:])
+     except KeyboardInterrupt:
+         sys.exit(1)
++    except _UnrecognizedOptionError as exc:
++        # Handle unrecognized options gracefully
++        msg = ", ".join(exc.options)
++        print(f"Usage error: Unrecognized option(s): {msg}", file=sys.stderr)
++        sys.exit(32)
+ 
+ 
+ def run_epylint(argv: Sequence[str] | None = None) -> NoReturn:
+diff --git a/pylint/config/config_initialization.py b/pylint/config/config_initialization.py
+index 24e453a73..51f2ad71d 100644
+--- a/pylint/config/config_initialization.py
++++ b/pylint/config/config_initialization.py
+@@ -82,7 +82,9 @@ def _config_initialization(
+     if unrecognized_options:
+         msg = ", ".join(unrecognized_options)
+         linter.add_message("unrecognized-option", line=0, args=msg)
+-        raise _UnrecognizedOptionError(options=unrecognized_options)
++        # Instead of raising an exception, print a user-friendly error message and exit
++        print(f"Usage error: Unrecognized option(s): {msg}", file=sys.stderr)
++        sys.exit(32)
+ 
+     # Set the current module to configuration as we don't know where
+     # the --load-plugins key is coming from
+2025-05-14 14:16:09,966 - INFO - Grading answer for pylint-dev__pylint-6506...
+2025-05-14 14:16:09,967 - INFO - report: {'pylint-dev__pylint-6506': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['tests/config/test_config.py::test_unknown_option_name', 'tests/config/test_config.py::test_unknown_short_option_name']}, 'PASS_TO_PASS': {'success': ['tests/config/test_config.py::test_can_read_toml_env_variable', 'tests/config/test_config.py::test_unknown_message_id', 'tests/config/test_config.py::test_unknown_confidence', 'tests/config/test_config.py::test_unknown_yes_no', 'tests/config/test_config.py::test_unknown_py_version', 'tests/config/test_config.py::test_short_verbose'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for pylint-dev__pylint-6506: resolved: False
+2025-05-14 14:16:09,967 - INFO - Attempting to stop container sweb.eval.pylint-dev__pylint-6506.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:16:25,107 - INFO - Attempting to remove container sweb.eval.pylint-dev__pylint-6506.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:16:25,132 - INFO - Container sweb.eval.pylint-dev__pylint-6506.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:16:25,132 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-6506:latest...
+2025-05-14 14:16:25,144 - INFO - Image swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-6506:latest removed.

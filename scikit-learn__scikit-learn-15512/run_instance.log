@@ -1,0 +1,202 @@
+2025-05-14 14:18:18,115 - INFO - Creating container for scikit-learn__scikit-learn-15512...
+2025-05-14 14:18:18,177 - INFO - Container for scikit-learn__scikit-learn-15512 created: 49dfa09a7ef67e9169c2714c0f7e5f1bddf787fc45c3203127f035ce22966602
+2025-05-14 14:18:18,430 - INFO - Container for scikit-learn__scikit-learn-15512 started: 49dfa09a7ef67e9169c2714c0f7e5f1bddf787fc45c3203127f035ce22966602
+2025-05-14 14:18:18,430 - INFO - Intermediate patch for scikit-learn__scikit-learn-15512 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/scikit-learn__scikit-learn-15512/patch.diff, now applying to container...
+2025-05-14 14:18:18,575 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:9: trailing whitespace.
+        
+/tmp/patch.diff:20: trailing whitespace.
+    
+/tmp/patch.diff:64: trailing whitespace.
+        
+Checking patch sklearn/cluster/_affinity_propagation.py...
+Applied patch sklearn/cluster/_affinity_propagation.py cleanly.
+warning: 3 lines add whitespace errors.
+
+2025-05-14 14:18:19,875 - INFO - Git diff before:
+diff --git a/sklearn/cluster/_affinity_propagation.py b/sklearn/cluster/_affinity_propagation.py
+index 4806afee9..fafc402dd 100644
+--- a/sklearn/cluster/_affinity_propagation.py
++++ b/sklearn/cluster/_affinity_propagation.py
+@@ -84,6 +84,10 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+     n_iter : int
+         number of iterations run. Returned only if `return_n_iter` is
+         set to True.
++        
++    converged : bool
++        True if the algorithm converged. Returned only if `return_n_iter` is
++        set to True.
+ 
+     Notes
+     -----
+@@ -151,6 +155,9 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+     e = np.zeros((n_samples, convergence_iter))
+ 
+     ind = np.arange(n_samples)
++    
++    # Flag to track if the algorithm converged
++    converged = False
+ 
+     for it in range(max_iter):
+         # tmp = A + S; compute responsibilities
+@@ -193,9 +200,14 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+             se = np.sum(e, axis=1)
+             unconverged = (np.sum((se == convergence_iter) + (se == 0))
+                            != n_samples)
+-            if (not unconverged and (K > 0)) or (it == max_iter):
++            if not unconverged and (K > 0):
+                 if verbose:
+                     print("Converged after %d iterations." % it)
++                converged = True
++                break
++            elif it == max_iter - 1:  # Last iteration
++                if verbose:
++                    print("Did not converge")
+                 break
+     else:
+         if verbose:
+@@ -204,7 +216,7 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+     I = np.flatnonzero(E)
+     K = I.size  # Identify exemplars
+ 
+-    if K > 0:
++    if K > 0 and converged:
+         c = np.argmax(S[:, I], axis=1)
+         c[I] = np.arange(K)  # Identify clusters
+         # Refine the final set of exemplars and clusters and return results
+@@ -226,7 +238,7 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+         cluster_centers_indices = []
+ 
+     if return_n_iter:
+-        return cluster_centers_indices, labels, it + 1
++        return cluster_centers_indices, labels, it + 1, converged
+     else:
+         return cluster_centers_indices, labels
+ 
+@@ -289,6 +301,9 @@ class AffinityPropagation(ClusterMixin, BaseEstimator):
+ 
+     n_iter_ : int
+         Number of iterations taken to converge.
++        
++    converged_ : bool
++        True if the algorithm converged. False otherwise.
+ 
+     Examples
+     --------
+@@ -382,7 +397,7 @@ class AffinityPropagation(ClusterMixin, BaseEstimator):
+                              "'euclidean'. Got %s instead"
+                              % str(self.affinity))
+ 
+-        self.cluster_centers_indices_, self.labels_, self.n_iter_ = \
++        self.cluster_centers_indices_, self.labels_, self.n_iter_, self.converged_ = \
+             affinity_propagation(
+                 self.affinity_matrix_, self.preference, max_iter=self.max_iter,
+                 convergence_iter=self.convergence_iter, damping=self.damping,
+@@ -412,7 +427,7 @@ class AffinityPropagation(ClusterMixin, BaseEstimator):
+             raise ValueError("Predict method is not supported when "
+                              "affinity='precomputed'.")
+ 
+-        if self.cluster_centers_.shape[0] > 0:
++        if self.converged_ and self.cluster_centers_.shape[0] > 0:
+             return pairwise_distances_argmin(X, self.cluster_centers_)
+         else:
+             warnings.warn("This model does not have any cluster centers "
+2025-05-14 14:18:19,875 - INFO - Eval script for scikit-learn__scikit-learn-15512 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/scikit-learn__scikit-learn-15512/eval.sh; copying to container...
+2025-05-14 14:18:23,494 - INFO - Test runtime: 3.58 seconds
+2025-05-14 14:18:23,494 - INFO - Test output for scikit-learn__scikit-learn-15512 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/scikit-learn__scikit-learn-15512/test_output.txt
+2025-05-14 14:18:23,535 - INFO - Git diff after:
+diff --git a/sklearn/cluster/_affinity_propagation.py b/sklearn/cluster/_affinity_propagation.py
+index 4806afee9..fafc402dd 100644
+--- a/sklearn/cluster/_affinity_propagation.py
++++ b/sklearn/cluster/_affinity_propagation.py
+@@ -84,6 +84,10 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+     n_iter : int
+         number of iterations run. Returned only if `return_n_iter` is
+         set to True.
++        
++    converged : bool
++        True if the algorithm converged. Returned only if `return_n_iter` is
++        set to True.
+ 
+     Notes
+     -----
+@@ -151,6 +155,9 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+     e = np.zeros((n_samples, convergence_iter))
+ 
+     ind = np.arange(n_samples)
++    
++    # Flag to track if the algorithm converged
++    converged = False
+ 
+     for it in range(max_iter):
+         # tmp = A + S; compute responsibilities
+@@ -193,9 +200,14 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+             se = np.sum(e, axis=1)
+             unconverged = (np.sum((se == convergence_iter) + (se == 0))
+                            != n_samples)
+-            if (not unconverged and (K > 0)) or (it == max_iter):
++            if not unconverged and (K > 0):
+                 if verbose:
+                     print("Converged after %d iterations." % it)
++                converged = True
++                break
++            elif it == max_iter - 1:  # Last iteration
++                if verbose:
++                    print("Did not converge")
+                 break
+     else:
+         if verbose:
+@@ -204,7 +216,7 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+     I = np.flatnonzero(E)
+     K = I.size  # Identify exemplars
+ 
+-    if K > 0:
++    if K > 0 and converged:
+         c = np.argmax(S[:, I], axis=1)
+         c[I] = np.arange(K)  # Identify clusters
+         # Refine the final set of exemplars and clusters and return results
+@@ -226,7 +238,7 @@ def affinity_propagation(S, preference=None, convergence_iter=15, max_iter=200,
+         cluster_centers_indices = []
+ 
+     if return_n_iter:
+-        return cluster_centers_indices, labels, it + 1
++        return cluster_centers_indices, labels, it + 1, converged
+     else:
+         return cluster_centers_indices, labels
+ 
+@@ -289,6 +301,9 @@ class AffinityPropagation(ClusterMixin, BaseEstimator):
+ 
+     n_iter_ : int
+         Number of iterations taken to converge.
++        
++    converged_ : bool
++        True if the algorithm converged. False otherwise.
+ 
+     Examples
+     --------
+@@ -382,7 +397,7 @@ class AffinityPropagation(ClusterMixin, BaseEstimator):
+                              "'euclidean'. Got %s instead"
+                              % str(self.affinity))
+ 
+-        self.cluster_centers_indices_, self.labels_, self.n_iter_ = \
++        self.cluster_centers_indices_, self.labels_, self.n_iter_, self.converged_ = \
+             affinity_propagation(
+                 self.affinity_matrix_, self.preference, max_iter=self.max_iter,
+                 convergence_iter=self.convergence_iter, damping=self.damping,
+@@ -412,7 +427,7 @@ class AffinityPropagation(ClusterMixin, BaseEstimator):
+             raise ValueError("Predict method is not supported when "
+                              "affinity='precomputed'.")
+ 
+-        if self.cluster_centers_.shape[0] > 0:
++        if self.converged_ and self.cluster_centers_.shape[0] > 0:
+             return pairwise_distances_argmin(X, self.cluster_centers_)
+         else:
+             warnings.warn("This model does not have any cluster centers "
+2025-05-14 14:18:23,535 - INFO - Grading answer for scikit-learn__scikit-learn-15512...
+2025-05-14 14:18:23,536 - INFO - report: {'scikit-learn__scikit-learn-15512': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['sklearn/cluster/tests/test_affinity_propagation.py::test_affinity_propagation_non_convergence_regressiontest'], 'failure': []}, 'PASS_TO_PASS': {'success': ['sklearn/cluster/tests/test_affinity_propagation.py::test_affinity_propagation', 'sklearn/cluster/tests/test_affinity_propagation.py::test_affinity_propagation_predict', 'sklearn/cluster/tests/test_affinity_propagation.py::test_affinity_propagation_predict_error', 'sklearn/cluster/tests/test_affinity_propagation.py::test_affinity_propagation_fit_non_convergence', 'sklearn/cluster/tests/test_affinity_propagation.py::test_affinity_propagation_equal_mutual_similarities', 'sklearn/cluster/tests/test_affinity_propagation.py::test_affinity_propagation_predict_non_convergence', 'sklearn/cluster/tests/test_affinity_propagation.py::test_equal_similarities_and_preferences', 'sklearn/cluster/tests/test_affinity_propagation.py::test_affinity_propagation_convergence_warning_dense_sparse[centers0]', 'sklearn/cluster/tests/test_affinity_propagation.py::test_affinity_propagation_convergence_warning_dense_sparse[centers1]'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for scikit-learn__scikit-learn-15512: resolved: True
+2025-05-14 14:18:23,536 - INFO - Attempting to stop container sweb.eval.scikit-learn__scikit-learn-15512.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:18:38,676 - INFO - Attempting to remove container sweb.eval.scikit-learn__scikit-learn-15512.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:18:38,697 - INFO - Container sweb.eval.scikit-learn__scikit-learn-15512.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:18:38,697 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-15512:latest...
+2025-05-14 14:18:38,708 - INFO - Image swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-15512:latest removed.

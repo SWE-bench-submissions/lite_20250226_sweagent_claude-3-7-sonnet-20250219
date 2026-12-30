@@ -1,0 +1,74 @@
+2025-05-14 14:17:15,141 - INFO - Creating container for pytest-dev__pytest-8365...
+2025-05-14 14:17:15,211 - INFO - Container for pytest-dev__pytest-8365 created: d3ed1614b418a35c2d0868c8bc7b89dcebc6e7fe129fa27cf964a29b872e93df
+2025-05-14 14:17:15,376 - INFO - Container for pytest-dev__pytest-8365 started: d3ed1614b418a35c2d0868c8bc7b89dcebc6e7fe129fa27cf964a29b872e93df
+2025-05-14 14:17:15,376 - INFO - Intermediate patch for pytest-dev__pytest-8365 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pytest-dev__pytest-8365/patch.diff, now applying to container...
+2025-05-14 14:17:15,470 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:11: trailing whitespace.
+    
+Checking patch src/_pytest/tmpdir.py...
+Applied patch src/_pytest/tmpdir.py cleanly.
+warning: 1 line adds whitespace errors.
+
+2025-05-14 14:17:15,998 - INFO - Git diff before:
+diff --git a/src/_pytest/tmpdir.py b/src/_pytest/tmpdir.py
+index 29c7e19d7..d3a801469 100644
+--- a/src/_pytest/tmpdir.py
++++ b/src/_pytest/tmpdir.py
+@@ -150,11 +150,19 @@ class TempdirFactory:
+ 
+ def get_user() -> Optional[str]:
+     """Return the current user name, or None if getuser() does not work
+-    in the current environment (see #1010)."""
++    in the current environment (see #1010).
++    
++    The username is sanitized to ensure it can be used as a valid directory name.
++    """
+     import getpass
+ 
+     try:
+-        return getpass.getuser()
++        username = getpass.getuser()
++        # Sanitize username to ensure it can be used as a directory name
++        # Replace characters that are not allowed in directory names with underscores
++        for char in ['\\', '/', ':', '*', '?', '"', '<', '>', '|']:
++            username = username.replace(char, '_')
++        return username
+     except (ImportError, KeyError):
+         return None
+2025-05-14 14:17:15,999 - INFO - Eval script for pytest-dev__pytest-8365 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pytest-dev__pytest-8365/eval.sh; copying to container...
+2025-05-14 14:17:21,147 - INFO - Test runtime: 5.10 seconds
+2025-05-14 14:17:21,147 - INFO - Test output for pytest-dev__pytest-8365 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pytest-dev__pytest-8365/test_output.txt
+2025-05-14 14:17:21,185 - INFO - Git diff after:
+diff --git a/src/_pytest/tmpdir.py b/src/_pytest/tmpdir.py
+index 29c7e19d7..d3a801469 100644
+--- a/src/_pytest/tmpdir.py
++++ b/src/_pytest/tmpdir.py
+@@ -150,11 +150,19 @@ class TempdirFactory:
+ 
+ def get_user() -> Optional[str]:
+     """Return the current user name, or None if getuser() does not work
+-    in the current environment (see #1010)."""
++    in the current environment (see #1010).
++    
++    The username is sanitized to ensure it can be used as a valid directory name.
++    """
+     import getpass
+ 
+     try:
+-        return getpass.getuser()
++        username = getpass.getuser()
++        # Sanitize username to ensure it can be used as a directory name
++        # Replace characters that are not allowed in directory names with underscores
++        for char in ['\\', '/', ':', '*', '?', '"', '<', '>', '|']:
++            username = username.replace(char, '_')
++        return username
+     except (ImportError, KeyError):
+         return None
+2025-05-14 14:17:21,185 - INFO - Grading answer for pytest-dev__pytest-8365...
+2025-05-14 14:17:21,186 - INFO - report: {'pytest-dev__pytest-8365': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['testing/test_tmpdir.py::test_tmp_path_factory_handles_invalid_dir_characters']}, 'PASS_TO_PASS': {'success': ['testing/test_tmpdir.py::TestTempdirHandler::test_mktemp', 'testing/test_tmpdir.py::TestTempdirHandler::test_tmppath_relative_basetemp_absolute', 'testing/test_tmpdir.py::test_get_user_uid_not_found', 'testing/test_tmpdir.py::TestNumberedDir::test_make', 'testing/test_tmpdir.py::TestNumberedDir::test_cleanup_lock_create', 'testing/test_tmpdir.py::TestNumberedDir::test_lock_register_cleanup_removal', 'testing/test_tmpdir.py::TestNumberedDir::test_cleanup_keep', 'testing/test_tmpdir.py::TestNumberedDir::test_cleanup_locked', 'testing/test_tmpdir.py::TestNumberedDir::test_cleanup_ignores_symlink', 'testing/test_tmpdir.py::TestNumberedDir::test_removal_accepts_lock', 'testing/test_tmpdir.py::TestRmRf::test_rm_rf', 'testing/test_tmpdir.py::TestRmRf::test_rm_rf_with_read_only_file', 'testing/test_tmpdir.py::TestRmRf::test_rm_rf_with_read_only_directory', 'testing/test_tmpdir.py::TestRmRf::test_on_rm_rf_error', 'testing/test_tmpdir.py::test_tmpdir_equals_tmp_path', 'testing/test_tmpdir.py::test_tmpdir_fixture', 'testing/test_tmpdir.py::TestConfigTmpdir::test_getbasetemp_custom_removes_old', 'testing/test_tmpdir.py::test_mktemp[mypath-True]', 'testing/test_tmpdir.py::test_mktemp[/mypath1-False]', 'testing/test_tmpdir.py::test_mktemp[./mypath1-True]', 'testing/test_tmpdir.py::test_mktemp[../mypath3-False]', 'testing/test_tmpdir.py::test_mktemp[../../mypath4-False]', 'testing/test_tmpdir.py::test_mktemp[mypath5/..-False]', 'testing/test_tmpdir.py::test_mktemp[mypath6/../mypath6-True]', 'testing/test_tmpdir.py::test_mktemp[mypath7/../mypath7/..-False]', 'testing/test_tmpdir.py::test_tmpdir_always_is_realpath', 'testing/test_tmpdir.py::test_tmp_path_always_is_realpath', 'testing/test_tmpdir.py::test_tmpdir_too_long_on_parametrization', 'testing/test_tmpdir.py::test_tmpdir_factory', 'testing/test_tmpdir.py::test_tmpdir_fallback_tox_env', 'testing/test_tmpdir.py::test_tmpdir_fallback_uid_not_found', 'testing/test_tmpdir.py::test_basetemp_with_read_only_files'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for pytest-dev__pytest-8365: resolved: False
+2025-05-14 14:17:21,186 - INFO - Attempting to stop container sweb.eval.pytest-dev__pytest-8365.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:17:36,316 - INFO - Attempting to remove container sweb.eval.pytest-dev__pytest-8365.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:17:36,335 - INFO - Container sweb.eval.pytest-dev__pytest-8365.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:17:36,336 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-8365:latest...
+2025-05-14 14:17:36,348 - INFO - Image swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-8365:latest removed.

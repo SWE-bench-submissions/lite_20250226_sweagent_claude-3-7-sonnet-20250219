@@ -1,0 +1,86 @@
+2025-05-14 13:56:14,470 - INFO - Creating container for django__django-10924...
+2025-05-14 13:56:14,568 - INFO - Container for django__django-10924 created: 5925962ba551b85226759e0bb84cb825d984e0e2e7ae2ee9bb4234f0028a08ec
+2025-05-14 13:56:15,207 - INFO - Container for django__django-10924 started: 5925962ba551b85226759e0bb84cb825d984e0e2e7ae2ee9bb4234f0028a08ec
+2025-05-14 13:56:15,207 - INFO - Intermediate patch for django__django-10924 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-10924/patch.diff, now applying to container...
+2025-05-14 13:56:15,471 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:25: trailing whitespace.
+    
+Checking patch django/db/models/fields/__init__.py...
+Checking patch docs/ref/models/fields.txt...
+Applied patch django/db/models/fields/__init__.py cleanly.
+Applied patch docs/ref/models/fields.txt cleanly.
+warning: 1 line adds whitespace errors.
+
+2025-05-14 13:56:26,378 - INFO - Git diff before:
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index 0c64748ccd..00307a7f7b 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -1708,8 +1708,10 @@ class FilePathField(Field):
+         return str(value)
+ 
+     def formfield(self, **kwargs):
++        # If path is callable, evaluate it
++        path = self.path() if callable(self.path) else self.path
+         return super().formfield(**{
+-            'path': self.path,
++            'path': path,
+             'match': self.match,
+             'recursive': self.recursive,
+             'form_class': forms.FilePathField,
+diff --git a/docs/ref/models/fields.txt b/docs/ref/models/fields.txt
+index e352e8b007..c61fcfe6a5 100644
+--- a/docs/ref/models/fields.txt
++++ b/docs/ref/models/fields.txt
+@@ -867,6 +867,10 @@ directory on the filesystem. Has three special arguments, of which the first is
+ 
+     Required. The absolute filesystem path to a directory from which this
+     :class:`FilePathField` should get its choices. Example: ``"/home/images"``.
++    
++    It can also be a callable that returns the path. This is useful when you need
++    the path to depend on runtime information. The callable is evaluated when
++    :class:`FilePathField` is rendered in a form.
+ 
+ .. attribute:: FilePathField.match
+2025-05-14 13:56:26,378 - INFO - Eval script for django__django-10924 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-10924/eval.sh; copying to container...
+2025-05-14 13:56:39,639 - INFO - Test runtime: 13.22 seconds
+2025-05-14 13:56:39,639 - INFO - Test output for django__django-10924 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-10924/test_output.txt
+2025-05-14 13:56:39,707 - INFO - Git diff after:
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index 0c64748ccd..00307a7f7b 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -1708,8 +1708,10 @@ class FilePathField(Field):
+         return str(value)
+ 
+     def formfield(self, **kwargs):
++        # If path is callable, evaluate it
++        path = self.path() if callable(self.path) else self.path
+         return super().formfield(**{
+-            'path': self.path,
++            'path': path,
+             'match': self.match,
+             'recursive': self.recursive,
+             'form_class': forms.FilePathField,
+diff --git a/docs/ref/models/fields.txt b/docs/ref/models/fields.txt
+index e352e8b007..c61fcfe6a5 100644
+--- a/docs/ref/models/fields.txt
++++ b/docs/ref/models/fields.txt
+@@ -867,6 +867,10 @@ directory on the filesystem. Has three special arguments, of which the first is
+ 
+     Required. The absolute filesystem path to a directory from which this
+     :class:`FilePathField` should get its choices. Example: ``"/home/images"``.
++    
++    It can also be a callable that returns the path. This is useful when you need
++    the path to depend on runtime information. The callable is evaluated when
++    :class:`FilePathField` is rendered in a form.
+ 
+ .. attribute:: FilePathField.match
+2025-05-14 13:56:39,707 - INFO - Grading answer for django__django-10924...
+2025-05-14 13:56:39,708 - INFO - report: {'django__django-10924': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_callable_path (model_fields.test_filepathfield.FilePathFieldTests)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_path (model_fields.test_filepathfield.FilePathFieldTests)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-10924: resolved: True
+2025-05-14 13:56:39,708 - INFO - Attempting to stop container sweb.eval.django__django-10924.250226_0523_ebony_loon_eval_250514...
+2025-05-14 13:56:54,885 - INFO - Attempting to remove container sweb.eval.django__django-10924.250226_0523_ebony_loon_eval_250514...
+2025-05-14 13:56:54,947 - INFO - Container sweb.eval.django__django-10924.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 13:56:54,947 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.django_1776_django-10924:latest...
+2025-05-14 13:56:54,961 - INFO - Image swebench/sweb.eval.x86_64.django_1776_django-10924:latest removed.

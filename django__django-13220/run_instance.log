@@ -1,0 +1,155 @@
+2025-05-14 14:00:02,879 - INFO - Creating container for django__django-13220...
+2025-05-14 14:00:03,047 - INFO - Container for django__django-13220 created: 37df4ac2ec8d2bdcee540cb4012c3fe0f549251a9212bd3380990b1212589337
+2025-05-14 14:00:03,259 - INFO - Container for django__django-13220 started: 37df4ac2ec8d2bdcee540cb4012c3fe0f549251a9212bd3380990b1212589337
+2025-05-14 14:00:03,259 - INFO - Intermediate patch for django__django-13220 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-13220/patch.diff, now applying to container...
+2025-05-14 14:00:03,391 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:9: trailing whitespace.
+        
+/tmp/patch.diff:13: trailing whitespace.
+            
+/tmp/patch.diff:17: trailing whitespace.
+                
+/tmp/patch.diff:22: trailing whitespace.
+                    
+/tmp/patch.diff:25: trailing whitespace.
+                    (str(e.message), e.code, str(e.params) if e.params is not None else None) 
+Checking patch django/core/exceptions.py...
+Applied patch django/core/exceptions.py cleanly.
+warning: squelched 7 whitespace errors
+warning: 12 lines add whitespace errors.
+
+2025-05-14 14:00:13,866 - INFO - Git diff before:
+diff --git a/django/core/exceptions.py b/django/core/exceptions.py
+index dc084b8692..ab35c22b62 100644
+--- a/django/core/exceptions.py
++++ b/django/core/exceptions.py
+@@ -181,6 +181,56 @@ class ValidationError(Exception):
+ 
+     def __repr__(self):
+         return 'ValidationError(%s)' % self
++        
++    def __eq__(self, other):
++        if not isinstance(other, ValidationError):
++            return NotImplemented
++            
++        if hasattr(self, 'error_dict') and hasattr(other, 'error_dict'):
++            if set(self.error_dict) != set(other.error_dict):
++                return False
++                
++            # Compare error dictionaries, ignoring the order of errors within each field
++            for field in self.error_dict:
++                if field not in other.error_dict:
++                    return False
++                    
++                # Create a comparable representation of each error
++                self_errors = sorted(
++                    (str(e.message), e.code, str(e.params) if e.params is not None else None) 
++                    for e in self.error_dict[field]
++                )
++                other_errors = sorted(
++                    (str(e.message), e.code, str(e.params) if e.params is not None else None) 
++                    for e in other.error_dict[field]
++                )
++                
++                if self_errors != other_errors:
++                    return False
++            return True
++            
++        elif hasattr(self, 'error_list') and hasattr(other, 'error_list'):
++            # Compare error lists, ignoring order
++            self_errors = sorted(
++                (str(e.message), e.code, str(e.params) if e.params is not None else None) 
++                for e in self.error_list
++            )
++            other_errors = sorted(
++                (str(e.message), e.code, str(e.params) if e.params is not None else None) 
++                for e in other.error_list
++            )
++            return self_errors == other_errors
++            
++        elif hasattr(self, 'message') and hasattr(other, 'message'):
++            # Compare simple messages
++            return (
++                self.message == other.message and
++                self.code == other.code and
++                self.params == other.params
++            )
++            
++        # Different types of ValidationErrors
++        return False
+ 
+ 
+ class EmptyResultSet(Exception):
+2025-05-14 14:00:13,868 - INFO - Eval script for django__django-13220 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-13220/eval.sh; copying to container...
+2025-05-14 14:00:35,401 - INFO - Test runtime: 21.49 seconds
+2025-05-14 14:00:35,404 - INFO - Test output for django__django-13220 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-13220/test_output.txt
+2025-05-14 14:00:35,446 - INFO - Git diff after:
+diff --git a/django/core/exceptions.py b/django/core/exceptions.py
+index dc084b8692..ab35c22b62 100644
+--- a/django/core/exceptions.py
++++ b/django/core/exceptions.py
+@@ -181,6 +181,56 @@ class ValidationError(Exception):
+ 
+     def __repr__(self):
+         return 'ValidationError(%s)' % self
++        
++    def __eq__(self, other):
++        if not isinstance(other, ValidationError):
++            return NotImplemented
++            
++        if hasattr(self, 'error_dict') and hasattr(other, 'error_dict'):
++            if set(self.error_dict) != set(other.error_dict):
++                return False
++                
++            # Compare error dictionaries, ignoring the order of errors within each field
++            for field in self.error_dict:
++                if field not in other.error_dict:
++                    return False
++                    
++                # Create a comparable representation of each error
++                self_errors = sorted(
++                    (str(e.message), e.code, str(e.params) if e.params is not None else None) 
++                    for e in self.error_dict[field]
++                )
++                other_errors = sorted(
++                    (str(e.message), e.code, str(e.params) if e.params is not None else None) 
++                    for e in other.error_dict[field]
++                )
++                
++                if self_errors != other_errors:
++                    return False
++            return True
++            
++        elif hasattr(self, 'error_list') and hasattr(other, 'error_list'):
++            # Compare error lists, ignoring order
++            self_errors = sorted(
++                (str(e.message), e.code, str(e.params) if e.params is not None else None) 
++                for e in self.error_list
++            )
++            other_errors = sorted(
++                (str(e.message), e.code, str(e.params) if e.params is not None else None) 
++                for e in other.error_list
++            )
++            return self_errors == other_errors
++            
++        elif hasattr(self, 'message') and hasattr(other, 'message'):
++            # Compare simple messages
++            return (
++                self.message == other.message and
++                self.code == other.code and
++                self.params == other.params
++            )
++            
++        # Different types of ValidationErrors
++        return False
+ 
+ 
+ class EmptyResultSet(Exception):
+2025-05-14 14:00:35,446 - INFO - Grading answer for django__django-13220...
+2025-05-14 14:00:35,447 - INFO - report: {'django__django-13220': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_eq (test_exceptions.test_validation_error.TestValidationError)', 'test_eq_nested (test_exceptions.test_validation_error.TestValidationError)', 'test_hash (test_exceptions.test_validation_error.TestValidationError)', 'test_hash_nested (test_exceptions.test_validation_error.TestValidationError)']}, 'PASS_TO_PASS': {'success': ['test_messages_concatenates_error_dict_values (test_exceptions.test_validation_error.TestValidationError)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-13220: resolved: False
+2025-05-14 14:00:35,447 - INFO - Attempting to stop container sweb.eval.django__django-13220.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:00:50,594 - INFO - Attempting to remove container sweb.eval.django__django-13220.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:00:50,660 - INFO - Container sweb.eval.django__django-13220.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:00:50,660 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.django_1776_django-13220:latest...
+2025-05-14 14:00:50,671 - INFO - Image swebench/sweb.eval.x86_64.django_1776_django-13220:latest removed.

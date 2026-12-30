@@ -1,0 +1,88 @@
+2025-05-14 14:18:22,619 - INFO - Creating container for scikit-learn__scikit-learn-15535...
+2025-05-14 14:18:22,677 - INFO - Container for scikit-learn__scikit-learn-15535 created: 4f4b74f5662999bea2d3f040bcd949d9eb41fd1d146cc9e416827dcd1a2b307e
+2025-05-14 14:18:22,857 - INFO - Container for scikit-learn__scikit-learn-15535 started: 4f4b74f5662999bea2d3f040bcd949d9eb41fd1d146cc9e416827dcd1a2b307e
+2025-05-14 14:18:22,857 - INFO - Intermediate patch for scikit-learn__scikit-learn-15535 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/scikit-learn__scikit-learn-15535/patch.diff, now applying to container...
+2025-05-14 14:18:22,954 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:23: trailing whitespace.
+    
+Checking patch sklearn/metrics/cluster/_supervised.py...
+Applied patch sklearn/metrics/cluster/_supervised.py cleanly.
+warning: 1 line adds whitespace errors.
+
+2025-05-14 14:18:24,313 - INFO - Git diff before:
+diff --git a/sklearn/metrics/cluster/_supervised.py b/sklearn/metrics/cluster/_supervised.py
+index 4bddae35c..842257cb7 100644
+--- a/sklearn/metrics/cluster/_supervised.py
++++ b/sklearn/metrics/cluster/_supervised.py
+@@ -42,12 +42,21 @@ def check_clusterings(labels_true, labels_pred):
+     labels_pred : array-like of shape (n_samples,)
+         The predicted labels.
+     """
+-    labels_true = check_array(
+-        labels_true, ensure_2d=False, ensure_min_samples=0
+-    )
+-    labels_pred = check_array(
+-        labels_pred, ensure_2d=False, ensure_min_samples=0
+-    )
++    # For string or object arrays, we don't need to convert to float
++    # We just need to ensure they're 1D arrays
++    if isinstance(labels_true, np.ndarray) and labels_true.dtype.kind in ('U', 'S', 'O'):
++        labels_true = np.asarray(labels_true)
++    else:
++        labels_true = check_array(
++            labels_true, ensure_2d=False, ensure_min_samples=0
++        )
++    
++    if isinstance(labels_pred, np.ndarray) and labels_pred.dtype.kind in ('U', 'S', 'O'):
++        labels_pred = np.asarray(labels_pred)
++    else:
++        labels_pred = check_array(
++            labels_pred, ensure_2d=False, ensure_min_samples=0
++        )
+ 
+     # input checks
+     if labels_true.ndim != 1:
+2025-05-14 14:18:24,314 - INFO - Eval script for scikit-learn__scikit-learn-15535 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/scikit-learn__scikit-learn-15535/eval.sh; copying to container...
+2025-05-14 14:18:27,621 - INFO - Test runtime: 3.27 seconds
+2025-05-14 14:18:27,621 - INFO - Test output for scikit-learn__scikit-learn-15535 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/scikit-learn__scikit-learn-15535/test_output.txt
+2025-05-14 14:18:27,664 - INFO - Git diff after:
+diff --git a/sklearn/metrics/cluster/_supervised.py b/sklearn/metrics/cluster/_supervised.py
+index 4bddae35c..842257cb7 100644
+--- a/sklearn/metrics/cluster/_supervised.py
++++ b/sklearn/metrics/cluster/_supervised.py
+@@ -42,12 +42,21 @@ def check_clusterings(labels_true, labels_pred):
+     labels_pred : array-like of shape (n_samples,)
+         The predicted labels.
+     """
+-    labels_true = check_array(
+-        labels_true, ensure_2d=False, ensure_min_samples=0
+-    )
+-    labels_pred = check_array(
+-        labels_pred, ensure_2d=False, ensure_min_samples=0
+-    )
++    # For string or object arrays, we don't need to convert to float
++    # We just need to ensure they're 1D arrays
++    if isinstance(labels_true, np.ndarray) and labels_true.dtype.kind in ('U', 'S', 'O'):
++        labels_true = np.asarray(labels_true)
++    else:
++        labels_true = check_array(
++            labels_true, ensure_2d=False, ensure_min_samples=0
++        )
++    
++    if isinstance(labels_pred, np.ndarray) and labels_pred.dtype.kind in ('U', 'S', 'O'):
++        labels_pred = np.asarray(labels_pred)
++    else:
++        labels_pred = check_array(
++            labels_pred, ensure_2d=False, ensure_min_samples=0
++        )
+ 
+     # input checks
+     if labels_true.ndim != 1:
+2025-05-14 14:18:27,664 - INFO - Grading answer for scikit-learn__scikit-learn-15535...
+2025-05-14 14:18:27,665 - INFO - report: {'scikit-learn__scikit-learn-15535': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['sklearn/metrics/cluster/tests/test_common.py::test_format_invariance[adjusted_mutual_info_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_format_invariance[adjusted_rand_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_format_invariance[completeness_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_format_invariance[homogeneity_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_format_invariance[mutual_info_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_format_invariance[normalized_mutual_info_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_format_invariance[v_measure_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_format_invariance[fowlkes_mallows_score]'], 'failure': []}, 'PASS_TO_PASS': {'success': ['sklearn/metrics/cluster/tests/test_common.py::test_symmetric_non_symmetric_union', 'sklearn/metrics/cluster/tests/test_common.py::test_symmetry[adjusted_rand_score-y10-y20]', 'sklearn/metrics/cluster/tests/test_common.py::test_symmetry[v_measure_score-y11-y21]', 'sklearn/metrics/cluster/tests/test_common.py::test_symmetry[mutual_info_score-y12-y22]', 'sklearn/metrics/cluster/tests/test_common.py::test_symmetry[adjusted_mutual_info_score-y13-y23]', 'sklearn/metrics/cluster/tests/test_common.py::test_symmetry[normalized_mutual_info_score-y14-y24]', 'sklearn/metrics/cluster/tests/test_common.py::test_symmetry[fowlkes_mallows_score-y15-y25]', 'sklearn/metrics/cluster/tests/test_common.py::test_non_symmetry[homogeneity_score-y10-y20]', 'sklearn/metrics/cluster/tests/test_common.py::test_non_symmetry[completeness_score-y11-y21]', 'sklearn/metrics/cluster/tests/test_common.py::test_normalized_output[adjusted_rand_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_normalized_output[homogeneity_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_normalized_output[completeness_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_normalized_output[v_measure_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_normalized_output[adjusted_mutual_info_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_normalized_output[fowlkes_mallows_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_normalized_output[normalized_mutual_info_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_permute_labels[adjusted_mutual_info_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_permute_labels[adjusted_rand_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_permute_labels[completeness_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_permute_labels[homogeneity_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_permute_labels[mutual_info_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_permute_labels[normalized_mutual_info_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_permute_labels[v_measure_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_permute_labels[fowlkes_mallows_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_permute_labels[silhouette_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_permute_labels[silhouette_manhattan]', 'sklearn/metrics/cluster/tests/test_common.py::test_permute_labels[calinski_harabasz_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_permute_labels[davies_bouldin_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_format_invariance[silhouette_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_format_invariance[silhouette_manhattan]', 'sklearn/metrics/cluster/tests/test_common.py::test_format_invariance[calinski_harabasz_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_format_invariance[davies_bouldin_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_single_sample[adjusted_mutual_info_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_single_sample[adjusted_rand_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_single_sample[completeness_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_single_sample[homogeneity_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_single_sample[mutual_info_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_single_sample[normalized_mutual_info_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_single_sample[v_measure_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_single_sample[fowlkes_mallows_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_inf_nan_input[adjusted_mutual_info_score-adjusted_mutual_info_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_inf_nan_input[adjusted_rand_score-adjusted_rand_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_inf_nan_input[completeness_score-completeness_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_inf_nan_input[homogeneity_score-homogeneity_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_inf_nan_input[mutual_info_score-mutual_info_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_inf_nan_input[normalized_mutual_info_score-normalized_mutual_info_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_inf_nan_input[v_measure_score-v_measure_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_inf_nan_input[fowlkes_mallows_score-fowlkes_mallows_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_inf_nan_input[silhouette_score-silhouette_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_inf_nan_input[silhouette_manhattan-metric_func9]', 'sklearn/metrics/cluster/tests/test_common.py::test_inf_nan_input[calinski_harabasz_score-calinski_harabasz_score]', 'sklearn/metrics/cluster/tests/test_common.py::test_inf_nan_input[davies_bouldin_score-davies_bouldin_score]'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for scikit-learn__scikit-learn-15535: resolved: True
+2025-05-14 14:18:27,665 - INFO - Attempting to stop container sweb.eval.scikit-learn__scikit-learn-15535.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:18:42,845 - INFO - Attempting to remove container sweb.eval.scikit-learn__scikit-learn-15535.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:18:42,871 - INFO - Container sweb.eval.scikit-learn__scikit-learn-15535.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:18:42,871 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-15535:latest...
+2025-05-14 14:18:42,888 - INFO - Image swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-15535:latest removed.

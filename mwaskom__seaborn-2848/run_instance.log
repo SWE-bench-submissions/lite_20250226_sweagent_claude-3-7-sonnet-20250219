@@ -1,0 +1,67 @@
+2025-05-14 14:13:47,283 - INFO - Creating container for mwaskom__seaborn-2848...
+2025-05-14 14:13:47,467 - INFO - Container for mwaskom__seaborn-2848 created: 3c428787eb3ef8334eb82669f8ef3b67f5adc6102a78486aa47efad43ac53f01
+2025-05-14 14:13:47,680 - INFO - Container for mwaskom__seaborn-2848 started: 3c428787eb3ef8334eb82669f8ef3b67f5adc6102a78486aa47efad43ac53f01
+2025-05-14 14:13:47,681 - INFO - Intermediate patch for mwaskom__seaborn-2848 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/mwaskom__seaborn-2848/patch.diff, now applying to container...
+2025-05-14 14:13:47,783 - INFO - >>>>> Applied Patch:
+Checking patch seaborn/_oldcore.py...
+Applied patch seaborn/_oldcore.py cleanly.
+
+2025-05-14 14:13:48,090 - INFO - Git diff before:
+diff --git a/seaborn/_oldcore.py b/seaborn/_oldcore.py
+index c9218c1f..a74e5222 100644
+--- a/seaborn/_oldcore.py
++++ b/seaborn/_oldcore.py
+@@ -154,9 +154,15 @@ class HueMapping(SemanticMapping):
+             try:
+                 normed = self.norm(key)
+             except TypeError as err:
+-                if np.isnan(key):
+-                    value = (0, 0, 0, 0)
+-                else:
++                # Check if key is a number and can be NaN
++                try:
++                    if np.isnan(key):
++                        value = (0, 0, 0, 0)
++                    else:
++                        raise err
++                except (TypeError, ValueError):
++                    # If key is not a number (e.g., string), we can't use isnan
++                    # Just raise the original error
+                     raise err
+             else:
+                 if np.ma.is_masked(normed):
+2025-05-14 14:13:48,090 - INFO - Eval script for mwaskom__seaborn-2848 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/mwaskom__seaborn-2848/eval.sh; copying to container...
+2025-05-14 14:14:16,938 - INFO - Test runtime: 28.81 seconds
+2025-05-14 14:14:16,938 - INFO - Test output for mwaskom__seaborn-2848 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/mwaskom__seaborn-2848/test_output.txt
+2025-05-14 14:14:16,979 - INFO - Git diff after:
+diff --git a/seaborn/_oldcore.py b/seaborn/_oldcore.py
+index c9218c1f..a74e5222 100644
+--- a/seaborn/_oldcore.py
++++ b/seaborn/_oldcore.py
+@@ -154,9 +154,15 @@ class HueMapping(SemanticMapping):
+             try:
+                 normed = self.norm(key)
+             except TypeError as err:
+-                if np.isnan(key):
+-                    value = (0, 0, 0, 0)
+-                else:
++                # Check if key is a number and can be NaN
++                try:
++                    if np.isnan(key):
++                        value = (0, 0, 0, 0)
++                    else:
++                        raise err
++                except (TypeError, ValueError):
++                    # If key is not a number (e.g., string), we can't use isnan
++                    # Just raise the original error
+                     raise err
+             else:
+                 if np.ma.is_masked(normed):
+2025-05-14 14:14:16,979 - INFO - Grading answer for mwaskom__seaborn-2848...
+2025-05-14 14:14:16,980 - INFO - report: {'mwaskom__seaborn-2848': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['tests/test_relational.py::TestScatterPlotter::test_hue_order']}, 'PASS_TO_PASS': {'success': ['tests/test_relational.py::TestRelationalPlotter::test_wide_df_variables', 'tests/test_relational.py::TestRelationalPlotter::test_wide_df_with_nonnumeric_variables', 'tests/test_relational.py::TestRelationalPlotter::test_wide_array_variables', 'tests/test_relational.py::TestRelationalPlotter::test_flat_array_variables', 'tests/test_relational.py::TestRelationalPlotter::test_flat_list_variables', 'tests/test_relational.py::TestRelationalPlotter::test_flat_series_variables', 'tests/test_relational.py::TestRelationalPlotter::test_wide_list_of_series_variables', 'tests/test_relational.py::TestRelationalPlotter::test_wide_list_of_arrays_variables', 'tests/test_relational.py::TestRelationalPlotter::test_wide_list_of_list_variables', 'tests/test_relational.py::TestRelationalPlotter::test_wide_dict_of_series_variables', 'tests/test_relational.py::TestRelationalPlotter::test_wide_dict_of_arrays_variables', 'tests/test_relational.py::TestRelationalPlotter::test_wide_dict_of_lists_variables', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_complex', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_vectors[series]', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_vectors[numpy]', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_vectors[list]', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_wide', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_hues', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_sizes', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_styles', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_stringy_numerics', 'tests/test_relational.py::TestRelationalPlotter::test_relplot_data', 'tests/test_relational.py::TestRelationalPlotter::test_facet_variable_collision', 'tests/test_relational.py::TestRelationalPlotter::test_ax_kwarg_removal', 'tests/test_relational.py::TestLinePlotter::test_legend_data', 'tests/test_relational.py::TestLinePlotter::test_plot', 'tests/test_relational.py::TestLinePlotter::test_axis_labels', 'tests/test_relational.py::TestScatterPlotter::test_color', 'tests/test_relational.py::TestScatterPlotter::test_legend_data', 'tests/test_relational.py::TestScatterPlotter::test_plot', 'tests/test_relational.py::TestScatterPlotter::test_axis_labels', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_axes', 'tests/test_relational.py::TestScatterPlotter::test_literal_attribute_vectors', 'tests/test_relational.py::TestScatterPlotter::test_supplied_color_array', 'tests/test_relational.py::TestScatterPlotter::test_linewidths', 'tests/test_relational.py::TestScatterPlotter::test_size_norm_extrapolation', 'tests/test_relational.py::TestScatterPlotter::test_datetime_scale', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics0]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics1]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics2]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics3]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics4]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics5]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics6]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics7]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics8]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics9]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics10]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_vs_relplot[long_semantics11]', 'tests/test_relational.py::TestScatterPlotter::test_scatterplot_smoke'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for mwaskom__seaborn-2848: resolved: False
+2025-05-14 14:14:16,980 - INFO - Attempting to stop container sweb.eval.mwaskom__seaborn-2848.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:14:32,298 - INFO - Attempting to remove container sweb.eval.mwaskom__seaborn-2848.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:14:32,556 - INFO - Container sweb.eval.mwaskom__seaborn-2848.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:14:32,556 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.mwaskom_1776_seaborn-2848:latest...
+2025-05-14 14:14:32,583 - INFO - Image swebench/sweb.eval.x86_64.mwaskom_1776_seaborn-2848:latest removed.

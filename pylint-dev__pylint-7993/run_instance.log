@@ -1,0 +1,73 @@
+2025-05-14 14:16:21,596 - INFO - Creating container for pylint-dev__pylint-7993...
+2025-05-14 14:16:21,643 - INFO - Container for pylint-dev__pylint-7993 created: b37766e9991dddc5b08fb12ec77f0d2775a3395421527f17dcfd7dbeade7a307
+2025-05-14 14:16:21,816 - INFO - Container for pylint-dev__pylint-7993 started: b37766e9991dddc5b08fb12ec77f0d2775a3395421527f17dcfd7dbeade7a307
+2025-05-14 14:16:21,816 - INFO - Intermediate patch for pylint-dev__pylint-7993 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pylint-dev__pylint-7993/patch.diff, now applying to container...
+2025-05-14 14:16:21,913 - INFO - >>>>> Applied Patch:
+Checking patch pylint/reporters/text.py...
+Applied patch pylint/reporters/text.py cleanly.
+
+2025-05-14 14:16:24,147 - INFO - Git diff before:
+diff --git a/pylint/reporters/text.py b/pylint/reporters/text.py
+index 29bd46798..97344999e 100644
+--- a/pylint/reporters/text.py
++++ b/pylint/reporters/text.py
+@@ -175,14 +175,18 @@ class TextReporter(BaseReporter):
+         self._template = template
+ 
+         # Check to see if all parameters in the template are attributes of the Message
+-        arguments = re.findall(r"\{(.+?)(:.*)?\}", template)
++        # Use a regex that doesn't match nested braces to handle templates with JSON-like structures
++        # and correctly handles format specifiers
++        arguments = re.findall(r"\{([^{}:]+)(?::([^{}]*))?\}", template)
+         for argument in arguments:
+-            if argument[0] not in MESSAGE_FIELDS:
++            # Skip arguments that are just whitespace (likely part of a JSON-like structure)
++            if argument[0].strip() and argument[0].strip() not in MESSAGE_FIELDS:
+                 warnings.warn(
+                     f"Don't recognize the argument '{argument[0]}' in the --msg-template. "
+                     "Are you sure it is supported on the current version of pylint?"
+                 )
+-                template = re.sub(r"\{" + argument[0] + r"(:.*?)?\}", "", template)
++                format_spec = f":{argument[1]}" if argument[1] else ""
++                template = re.sub(r"\{" + argument[0] + format_spec + r"\}", "", template)
+         self._fixed_template = template
+ 
+     def write_message(self, msg: Message) -> None:
+2025-05-14 14:16:24,147 - INFO - Eval script for pylint-dev__pylint-7993 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pylint-dev__pylint-7993/eval.sh; copying to container...
+2025-05-14 14:16:30,580 - INFO - Test runtime: 6.39 seconds
+2025-05-14 14:16:30,581 - INFO - Test output for pylint-dev__pylint-7993 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pylint-dev__pylint-7993/test_output.txt
+2025-05-14 14:16:30,627 - INFO - Git diff after:
+diff --git a/pylint/reporters/text.py b/pylint/reporters/text.py
+index 29bd46798..97344999e 100644
+--- a/pylint/reporters/text.py
++++ b/pylint/reporters/text.py
+@@ -175,14 +175,18 @@ class TextReporter(BaseReporter):
+         self._template = template
+ 
+         # Check to see if all parameters in the template are attributes of the Message
+-        arguments = re.findall(r"\{(.+?)(:.*)?\}", template)
++        # Use a regex that doesn't match nested braces to handle templates with JSON-like structures
++        # and correctly handles format specifiers
++        arguments = re.findall(r"\{([^{}:]+)(?::([^{}]*))?\}", template)
+         for argument in arguments:
+-            if argument[0] not in MESSAGE_FIELDS:
++            # Skip arguments that are just whitespace (likely part of a JSON-like structure)
++            if argument[0].strip() and argument[0].strip() not in MESSAGE_FIELDS:
+                 warnings.warn(
+                     f"Don't recognize the argument '{argument[0]}' in the --msg-template. "
+                     "Are you sure it is supported on the current version of pylint?"
+                 )
+-                template = re.sub(r"\{" + argument[0] + r"(:.*?)?\}", "", template)
++                format_spec = f":{argument[1]}" if argument[1] else ""
++                template = re.sub(r"\{" + argument[0] + format_spec + r"\}", "", template)
+         self._fixed_template = template
+ 
+     def write_message(self, msg: Message) -> None:
+2025-05-14 14:16:30,627 - INFO - Grading answer for pylint-dev__pylint-7993...
+2025-05-14 14:16:30,628 - INFO - report: {'pylint-dev__pylint-7993': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['tests/reporters/unittest_reporting.py::test_template_option_with_header'], 'failure': []}, 'PASS_TO_PASS': {'success': ['tests/reporters/unittest_reporting.py::test_template_option', 'tests/reporters/unittest_reporting.py::test_template_option_default', 'tests/reporters/unittest_reporting.py::test_template_option_end_line', 'tests/reporters/unittest_reporting.py::test_template_option_non_existing', 'tests/reporters/unittest_reporting.py::test_deprecation_set_output', 'tests/reporters/unittest_reporting.py::test_parseable_output_deprecated', 'tests/reporters/unittest_reporting.py::test_parseable_output_regression', 'tests/reporters/unittest_reporting.py::test_multi_format_output', 'tests/reporters/unittest_reporting.py::test_multi_reporter_independant_messages', 'tests/reporters/unittest_reporting.py::test_display_results_is_renamed'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for pylint-dev__pylint-7993: resolved: True
+2025-05-14 14:16:30,628 - INFO - Attempting to stop container sweb.eval.pylint-dev__pylint-7993.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:16:45,776 - INFO - Attempting to remove container sweb.eval.pylint-dev__pylint-7993.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:16:45,787 - INFO - Container sweb.eval.pylint-dev__pylint-7993.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:16:45,787 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-7993:latest...
+2025-05-14 14:16:45,796 - INFO - Image swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-7993:latest removed.

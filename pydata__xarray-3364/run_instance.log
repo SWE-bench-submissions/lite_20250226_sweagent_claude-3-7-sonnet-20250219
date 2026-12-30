@@ -1,0 +1,447 @@
+2025-05-14 14:15:32,445 - INFO - Creating container for pydata__xarray-3364...
+2025-05-14 14:15:32,508 - INFO - Container for pydata__xarray-3364 created: e1bc34fda10748f000688a7c6675d0c7e818cfe156ef334efb6df5343168c5cf
+2025-05-14 14:15:32,692 - INFO - Container for pydata__xarray-3364 started: e1bc34fda10748f000688a7c6675d0c7e818cfe156ef334efb6df5343168c5cf
+2025-05-14 14:15:32,692 - INFO - Intermediate patch for pydata__xarray-3364 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pydata__xarray-3364/patch.diff, now applying to container...
+2025-05-14 14:15:32,791 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:24: trailing whitespace.
+        
+/tmp/patch.diff:36: trailing whitespace.
+        
+/tmp/patch.diff:65: trailing whitespace.
+    
+/tmp/patch.diff:67: trailing whitespace.
+    
+/tmp/patch.diff:70: trailing whitespace.
+    
+Checking patch xarray/core/concat.py...
+Applied patch xarray/core/concat.py cleanly.
+warning: squelched 8 whitespace errors
+warning: 13 lines add whitespace errors.
+
+2025-05-14 14:15:33,120 - INFO - Git diff before:
+diff --git a/xarray/core/concat.py b/xarray/core/concat.py
+index ecae2566..89152773 100644
+--- a/xarray/core/concat.py
++++ b/xarray/core/concat.py
+@@ -1,3 +1,4 @@
++import numpy as np
+ import pandas as pd
+ 
+ from . import dtypes, utils
+@@ -16,6 +17,7 @@ def concat(
+     positions=None,
+     fill_value=dtypes.NA,
+     join="outer",
++    join_vars="inner",
+ ):
+     """Concatenate xarray objects along a new or existing dimension.
+ 
+@@ -90,6 +92,12 @@ def concat(
+         - 'override': if indexes are of same size, rewrite indexes to be
+           those of the first object with that dimension. Indexes for the same
+           dimension must have the same size in all objects.
++    join_vars : {'inner', 'outer'}, optional
++        String indicating how to handle variables that are not present in all datasets:
++        
++        - 'inner': only include variables that are present in all datasets (default)
++        - 'outer': include all variables from all datasets, filling missing values
++          with `fill_value`
+ 
+     indexers, mode, concat_over : deprecated
+ 
+@@ -128,7 +136,10 @@ def concat(
+             "can only concatenate xarray Dataset and DataArray "
+             "objects, got %s" % type(first_obj)
+         )
+-    return f(objs, dim, data_vars, coords, compat, positions, fill_value, join)
++        
++    if join_vars not in ["inner", "outer"]:
++        raise ValueError(f"join_vars={join_vars!r} invalid: must be 'inner' or 'outer'")
++    return f(objs, dim, data_vars, coords, compat, positions, fill_value, join, join_vars)
+ 
+ 
+ def _calc_concat_dim_coord(dim):
+@@ -155,7 +166,7 @@ def _calc_concat_dim_coord(dim):
+     return dim, coord
+ 
+ 
+-def _calc_concat_over(datasets, dim, dim_names, data_vars, coords, compat):
++def _calc_concat_over(datasets, dim, dim_names, data_vars, coords, compat, join_vars="inner"):
+     """
+     Determine which dataset variables need to be concatenated in the result,
+     """
+@@ -269,15 +280,67 @@ def _dataset_concat(
+     positions,
+     fill_value=dtypes.NA,
+     join="outer",
++    join_vars="inner",
+ ):
+     """
+     Concatenate a sequence of datasets along a new or existing dimension
+     """
+     from .dataset import Dataset
+ 
++    if join_vars not in ["inner", "outer"]:
++        raise ValueError(f"join_vars={join_vars!r} invalid: must be 'inner' or 'outer'")
++    
+     dim, coord = _calc_concat_dim_coord(dim)
++    
+     # Make sure we're working on a copy (we'll be loading variables)
+     datasets = [ds.copy() for ds in datasets]
++    
++    # If using outer join for variables, we need to add missing variables to each dataset
++    if join_vars == "outer":
++        # First, identify all variables and coordinates across all datasets
++        all_vars = set()
++        all_coords = set()
++        for ds in datasets:
++            all_vars.update(ds.data_vars)
++            all_coords.update(ds.coords)
++        
++        # Add missing variables and coordinates to each dataset
++        for ds in datasets:
++            # Add missing data variables
++            for var in all_vars:
++                if var not in ds:
++                    # Find a dataset that has this variable to use as a template
++                    template_ds = next((d for d in datasets if var in d), None)
++                    if template_ds is not None:
++                        # Create a dummy variable with the same dimensions but filled with NaN
++                        dummy = template_ds[var].copy()
++                        dummy.values = np.full_like(dummy.values, np.nan)
++                        
++                        # Adjust dimensions to match the current dataset
++                        for dim_name in dummy.dims:
++                            if dim_name in ds.dims and dim_name != dim:
++                                dummy = dummy.reindex({dim_name: ds[dim_name]})
++                        
++                        ds[var] = dummy
++            
++            # Add missing coordinates (excluding dimension coordinates)
++            for coord_name in all_coords:
++                if coord_name not in ds.coords and coord_name not in ds.dims:
++                    # Find a dataset that has this coordinate to use as a template
++                    template_ds = next((d for d in datasets if coord_name in d.coords), None)
++                    if template_ds is not None:
++                        # Create a dummy coordinate with the same dimensions but filled with NaN
++                        dummy = template_ds[coord_name].copy()
++                        dummy.values = np.full_like(dummy.values, np.nan)
++                        
++                        # Adjust dimensions to match the current dataset
++                        for dim_name in dummy.dims:
++                            if dim_name in ds.dims and dim_name != dim:
++                                dummy = dummy.reindex({dim_name: ds[dim_name]})
++                        
++                        ds.coords[coord_name] = dummy
++    
++    # Align datasets along non-concatenated dimensions
+     datasets = align(
+         *datasets, join=join, copy=False, exclude=[dim], fill_value=fill_value
+     )
+@@ -314,13 +377,26 @@ def _dataset_concat(
+         for ds in datasets:
+             absent_merge_vars = variables_to_merge - set(ds.variables)
+             if absent_merge_vars:
+-                raise ValueError(
+-                    "variables %r are present in some datasets but not others. "
+-                    % absent_merge_vars
+-                )
++                if join_vars == "inner":
++                    raise ValueError(
++                        "variables %r are present in some datasets but not others. "
++                        % absent_merge_vars
++                    )
++                else:
++                    # This shouldn't happen with join_vars="outer" since we've already added missing variables
++                    # But just in case, we'll handle it
++                    for var in absent_merge_vars:
++                        # Find a dataset that has this variable to use as a template
++                        template_ds = next((d for d in datasets if var in d.variables), None)
++                        if template_ds is not None:
++                            # Create a dummy variable with the same dimensions but filled with NaN
++                            dummy_var = template_ds[var].copy()
++                            dummy_var.values = np.full_like(dummy_var.values, np.nan)
++                            ds[var] = dummy_var
+ 
+             for var in variables_to_merge:
+-                to_merge[var].append(ds.variables[var])
++                if var in ds.variables:  # This check is redundant with join_vars="outer"
++                    to_merge[var].append(ds.variables[var])
+ 
+         for var in variables_to_merge:
+             result_vars[var] = unique_variable(
+@@ -361,7 +437,25 @@ def _dataset_concat(
+             try:
+                 vars = ensure_common_dims([ds.variables[k] for ds in datasets])
+             except KeyError:
+-                raise ValueError("%r is not present in all datasets." % k)
++                if join_vars == "inner":
++                    raise ValueError("%r is not present in all datasets." % k)
++                else:
++                    # This shouldn't happen with join_vars="outer" since we've already added missing variables
++                    # But just in case, we'll handle it
++                    vars_list = []
++                    for ds in datasets:
++                        if k in ds.variables:
++                            vars_list.append(ds.variables[k])
++                        else:
++                            # Find a dataset that has this variable to use as a template
++                            template_ds = next((d for d in datasets if k in d.variables), None)
++                            if template_ds is not None:
++                                # Create a dummy variable with the same dimensions but filled with NaN
++                                dummy_var = template_ds[k].copy()
++                                dummy_var.values = np.full_like(dummy_var.values, np.nan)
++                                vars_list.append(dummy_var)
++                    vars = ensure_common_dims(vars_list)
++            
+             combined = concat_vars(vars, dim, positions)
+             assert isinstance(combined, Variable)
+             result_vars[k] = combined
+@@ -369,11 +463,16 @@ def _dataset_concat(
+     result = Dataset(result_vars, attrs=result_attrs)
+     absent_coord_names = coord_names - set(result.variables)
+     if absent_coord_names:
+-        raise ValueError(
+-            "Variables %r are coordinates in some datasets but not others."
+-            % absent_coord_names
+-        )
+-    result = result.set_coords(coord_names)
++        if join_vars == "inner":
++            raise ValueError(
++                "Variables %r are coordinates in some datasets but not others."
++                % absent_coord_names
++            )
++        else:
++            # For join_vars="outer", only set the coordinates that actually exist in the result
++            result = result.set_coords(coord_names & set(result.variables))
++    else:
++        result = result.set_coords(coord_names)
+     result.encoding = result_encoding
+ 
+     result = result.drop(unlabeled_dims, errors="ignore")
+@@ -422,5 +521,6 @@ def _dataarray_concat(
+         positions,
+         fill_value=fill_value,
+         join=join,
++        join_vars=join_vars,
+     )
+     return arrays[0]._from_temp_dataset(ds, name)
+2025-05-14 14:15:33,120 - INFO - Eval script for pydata__xarray-3364 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pydata__xarray-3364/eval.sh; copying to container...
+2025-05-14 14:15:47,786 - INFO - Test runtime: 14.62 seconds
+2025-05-14 14:15:47,788 - INFO - Test output for pydata__xarray-3364 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pydata__xarray-3364/test_output.txt
+2025-05-14 14:15:47,822 - INFO - Git diff after:
+diff --git a/xarray/core/concat.py b/xarray/core/concat.py
+index ecae2566..89152773 100644
+--- a/xarray/core/concat.py
++++ b/xarray/core/concat.py
+@@ -1,3 +1,4 @@
++import numpy as np
+ import pandas as pd
+ 
+ from . import dtypes, utils
+@@ -16,6 +17,7 @@ def concat(
+     positions=None,
+     fill_value=dtypes.NA,
+     join="outer",
++    join_vars="inner",
+ ):
+     """Concatenate xarray objects along a new or existing dimension.
+ 
+@@ -90,6 +92,12 @@ def concat(
+         - 'override': if indexes are of same size, rewrite indexes to be
+           those of the first object with that dimension. Indexes for the same
+           dimension must have the same size in all objects.
++    join_vars : {'inner', 'outer'}, optional
++        String indicating how to handle variables that are not present in all datasets:
++        
++        - 'inner': only include variables that are present in all datasets (default)
++        - 'outer': include all variables from all datasets, filling missing values
++          with `fill_value`
+ 
+     indexers, mode, concat_over : deprecated
+ 
+@@ -128,7 +136,10 @@ def concat(
+             "can only concatenate xarray Dataset and DataArray "
+             "objects, got %s" % type(first_obj)
+         )
+-    return f(objs, dim, data_vars, coords, compat, positions, fill_value, join)
++        
++    if join_vars not in ["inner", "outer"]:
++        raise ValueError(f"join_vars={join_vars!r} invalid: must be 'inner' or 'outer'")
++    return f(objs, dim, data_vars, coords, compat, positions, fill_value, join, join_vars)
+ 
+ 
+ def _calc_concat_dim_coord(dim):
+@@ -155,7 +166,7 @@ def _calc_concat_dim_coord(dim):
+     return dim, coord
+ 
+ 
+-def _calc_concat_over(datasets, dim, dim_names, data_vars, coords, compat):
++def _calc_concat_over(datasets, dim, dim_names, data_vars, coords, compat, join_vars="inner"):
+     """
+     Determine which dataset variables need to be concatenated in the result,
+     """
+@@ -269,15 +280,67 @@ def _dataset_concat(
+     positions,
+     fill_value=dtypes.NA,
+     join="outer",
++    join_vars="inner",
+ ):
+     """
+     Concatenate a sequence of datasets along a new or existing dimension
+     """
+     from .dataset import Dataset
+ 
++    if join_vars not in ["inner", "outer"]:
++        raise ValueError(f"join_vars={join_vars!r} invalid: must be 'inner' or 'outer'")
++    
+     dim, coord = _calc_concat_dim_coord(dim)
++    
+     # Make sure we're working on a copy (we'll be loading variables)
+     datasets = [ds.copy() for ds in datasets]
++    
++    # If using outer join for variables, we need to add missing variables to each dataset
++    if join_vars == "outer":
++        # First, identify all variables and coordinates across all datasets
++        all_vars = set()
++        all_coords = set()
++        for ds in datasets:
++            all_vars.update(ds.data_vars)
++            all_coords.update(ds.coords)
++        
++        # Add missing variables and coordinates to each dataset
++        for ds in datasets:
++            # Add missing data variables
++            for var in all_vars:
++                if var not in ds:
++                    # Find a dataset that has this variable to use as a template
++                    template_ds = next((d for d in datasets if var in d), None)
++                    if template_ds is not None:
++                        # Create a dummy variable with the same dimensions but filled with NaN
++                        dummy = template_ds[var].copy()
++                        dummy.values = np.full_like(dummy.values, np.nan)
++                        
++                        # Adjust dimensions to match the current dataset
++                        for dim_name in dummy.dims:
++                            if dim_name in ds.dims and dim_name != dim:
++                                dummy = dummy.reindex({dim_name: ds[dim_name]})
++                        
++                        ds[var] = dummy
++            
++            # Add missing coordinates (excluding dimension coordinates)
++            for coord_name in all_coords:
++                if coord_name not in ds.coords and coord_name not in ds.dims:
++                    # Find a dataset that has this coordinate to use as a template
++                    template_ds = next((d for d in datasets if coord_name in d.coords), None)
++                    if template_ds is not None:
++                        # Create a dummy coordinate with the same dimensions but filled with NaN
++                        dummy = template_ds[coord_name].copy()
++                        dummy.values = np.full_like(dummy.values, np.nan)
++                        
++                        # Adjust dimensions to match the current dataset
++                        for dim_name in dummy.dims:
++                            if dim_name in ds.dims and dim_name != dim:
++                                dummy = dummy.reindex({dim_name: ds[dim_name]})
++                        
++                        ds.coords[coord_name] = dummy
++    
++    # Align datasets along non-concatenated dimensions
+     datasets = align(
+         *datasets, join=join, copy=False, exclude=[dim], fill_value=fill_value
+     )
+@@ -314,13 +377,26 @@ def _dataset_concat(
+         for ds in datasets:
+             absent_merge_vars = variables_to_merge - set(ds.variables)
+             if absent_merge_vars:
+-                raise ValueError(
+-                    "variables %r are present in some datasets but not others. "
+-                    % absent_merge_vars
+-                )
++                if join_vars == "inner":
++                    raise ValueError(
++                        "variables %r are present in some datasets but not others. "
++                        % absent_merge_vars
++                    )
++                else:
++                    # This shouldn't happen with join_vars="outer" since we've already added missing variables
++                    # But just in case, we'll handle it
++                    for var in absent_merge_vars:
++                        # Find a dataset that has this variable to use as a template
++                        template_ds = next((d for d in datasets if var in d.variables), None)
++                        if template_ds is not None:
++                            # Create a dummy variable with the same dimensions but filled with NaN
++                            dummy_var = template_ds[var].copy()
++                            dummy_var.values = np.full_like(dummy_var.values, np.nan)
++                            ds[var] = dummy_var
+ 
+             for var in variables_to_merge:
+-                to_merge[var].append(ds.variables[var])
++                if var in ds.variables:  # This check is redundant with join_vars="outer"
++                    to_merge[var].append(ds.variables[var])
+ 
+         for var in variables_to_merge:
+             result_vars[var] = unique_variable(
+@@ -361,7 +437,25 @@ def _dataset_concat(
+             try:
+                 vars = ensure_common_dims([ds.variables[k] for ds in datasets])
+             except KeyError:
+-                raise ValueError("%r is not present in all datasets." % k)
++                if join_vars == "inner":
++                    raise ValueError("%r is not present in all datasets." % k)
++                else:
++                    # This shouldn't happen with join_vars="outer" since we've already added missing variables
++                    # But just in case, we'll handle it
++                    vars_list = []
++                    for ds in datasets:
++                        if k in ds.variables:
++                            vars_list.append(ds.variables[k])
++                        else:
++                            # Find a dataset that has this variable to use as a template
++                            template_ds = next((d for d in datasets if k in d.variables), None)
++                            if template_ds is not None:
++                                # Create a dummy variable with the same dimensions but filled with NaN
++                                dummy_var = template_ds[k].copy()
++                                dummy_var.values = np.full_like(dummy_var.values, np.nan)
++                                vars_list.append(dummy_var)
++                    vars = ensure_common_dims(vars_list)
++            
+             combined = concat_vars(vars, dim, positions)
+             assert isinstance(combined, Variable)
+             result_vars[k] = combined
+@@ -369,11 +463,16 @@ def _dataset_concat(
+     result = Dataset(result_vars, attrs=result_attrs)
+     absent_coord_names = coord_names - set(result.variables)
+     if absent_coord_names:
+-        raise ValueError(
+-            "Variables %r are coordinates in some datasets but not others."
+-            % absent_coord_names
+-        )
+-    result = result.set_coords(coord_names)
++        if join_vars == "inner":
++            raise ValueError(
++                "Variables %r are coordinates in some datasets but not others."
++                % absent_coord_names
++            )
++        else:
++            # For join_vars="outer", only set the coordinates that actually exist in the result
++            result = result.set_coords(coord_names & set(result.variables))
++    else:
++        result = result.set_coords(coord_names)
+     result.encoding = result_encoding
+ 
+     result = result.drop(unlabeled_dims, errors="ignore")
+@@ -422,5 +521,6 @@ def _dataarray_concat(
+         positions,
+         fill_value=fill_value,
+         join=join,
++        join_vars=join_vars,
+     )
+     return arrays[0]._from_temp_dataset(ds, name)
+2025-05-14 14:15:47,822 - INFO - Grading answer for pydata__xarray-3364...
+2025-05-14 14:15:47,830 - INFO - report: {'pydata__xarray-3364': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['xarray/tests/test_combine.py::TestAutoCombineOldAPI::test_auto_combine_with_new_variables', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_merge_variables_present_in_some_datasets']}, 'PASS_TO_PASS': {'success': ['xarray/tests/test_combine.py::TestTileIDsFromNestedList::test_1d', 'xarray/tests/test_combine.py::TestTileIDsFromNestedList::test_2d', 'xarray/tests/test_combine.py::TestTileIDsFromNestedList::test_3d', 'xarray/tests/test_combine.py::TestTileIDsFromNestedList::test_single_dataset', 'xarray/tests/test_combine.py::TestTileIDsFromNestedList::test_redundant_nesting', 'xarray/tests/test_combine.py::TestTileIDsFromNestedList::test_ignore_empty_list', 'xarray/tests/test_combine.py::TestTileIDsFromNestedList::test_uneven_depth_input', 'xarray/tests/test_combine.py::TestTileIDsFromNestedList::test_uneven_length_input', 'xarray/tests/test_combine.py::TestTileIDsFromNestedList::test_infer_from_datasets', 'xarray/tests/test_combine.py::TestTileIDsFromCoords::test_1d', 'xarray/tests/test_combine.py::TestTileIDsFromCoords::test_2d', 'xarray/tests/test_combine.py::TestTileIDsFromCoords::test_no_dimension_coords', 'xarray/tests/test_combine.py::TestTileIDsFromCoords::test_coord_not_monotonic', 'xarray/tests/test_combine.py::TestTileIDsFromCoords::test_coord_monotonically_decreasing', 'xarray/tests/test_combine.py::TestTileIDsFromCoords::test_no_concatenation_needed', 'xarray/tests/test_combine.py::TestTileIDsFromCoords::test_2d_plus_bystander_dim', 'xarray/tests/test_combine.py::TestTileIDsFromCoords::test_string_coords', 'xarray/tests/test_combine.py::TestTileIDsFromCoords::test_lexicographic_sort_string_coords', 'xarray/tests/test_combine.py::TestTileIDsFromCoords::test_datetime_coords', 'xarray/tests/test_combine.py::TestNewTileIDs::test_new_tile_id[old_id0-new_id0]', 'xarray/tests/test_combine.py::TestNewTileIDs::test_new_tile_id[old_id1-new_id1]', 'xarray/tests/test_combine.py::TestNewTileIDs::test_new_tile_id[old_id2-new_id2]', 'xarray/tests/test_combine.py::TestNewTileIDs::test_new_tile_id[old_id3-new_id3]', 'xarray/tests/test_combine.py::TestNewTileIDs::test_new_tile_id[old_id4-new_id4]', 'xarray/tests/test_combine.py::TestNewTileIDs::test_get_new_tile_ids', 'xarray/tests/test_combine.py::TestCombineND::test_concat_once[dim1]', 'xarray/tests/test_combine.py::TestCombineND::test_concat_once[new_dim]', 'xarray/tests/test_combine.py::TestCombineND::test_concat_only_first_dim', 'xarray/tests/test_combine.py::TestCombineND::test_concat_twice[dim1]', 'xarray/tests/test_combine.py::TestCombineND::test_concat_twice[new_dim]', 'xarray/tests/test_combine.py::TestCheckShapeTileIDs::test_check_depths', 'xarray/tests/test_combine.py::TestCheckShapeTileIDs::test_check_lengths', 'xarray/tests/test_combine.py::TestNestedCombine::test_nested_concat', 'xarray/tests/test_combine.py::TestNestedCombine::test_combine_nested_join[outer-expected0]', 'xarray/tests/test_combine.py::TestNestedCombine::test_combine_nested_join[inner-expected1]', 'xarray/tests/test_combine.py::TestNestedCombine::test_combine_nested_join[left-expected2]', 'xarray/tests/test_combine.py::TestNestedCombine::test_combine_nested_join[right-expected3]', 'xarray/tests/test_combine.py::TestNestedCombine::test_combine_nested_join_exact', 'xarray/tests/test_combine.py::TestNestedCombine::test_empty_input', 'xarray/tests/test_combine.py::TestNestedCombine::test_nested_concat_along_new_dim', 'xarray/tests/test_combine.py::TestNestedCombine::test_nested_merge', 'xarray/tests/test_combine.py::TestNestedCombine::test_concat_multiple_dims', 'xarray/tests/test_combine.py::TestNestedCombine::test_concat_one_dim_merge_another', 'xarray/tests/test_combine.py::TestNestedCombine::test_auto_combine_2d', 'xarray/tests/test_combine.py::TestNestedCombine::test_combine_nested_missing_data_new_dim', 'xarray/tests/test_combine.py::TestNestedCombine::test_invalid_hypercube_input', 'xarray/tests/test_combine.py::TestNestedCombine::test_merge_one_dim_concat_another', 'xarray/tests/test_combine.py::TestNestedCombine::test_combine_concat_over_redundant_nesting', 'xarray/tests/test_combine.py::TestNestedCombine::test_combine_nested_fill_value[fill_value0]', 'xarray/tests/test_combine.py::TestNestedCombine::test_combine_nested_fill_value[2]', 'xarray/tests/test_combine.py::TestNestedCombine::test_combine_nested_fill_value[2.0]', 'xarray/tests/test_combine.py::TestCombineAuto::test_combine_by_coords', 'xarray/tests/test_combine.py::TestCombineAuto::test_combine_coords_join[outer-expected0]', 'xarray/tests/test_combine.py::TestCombineAuto::test_combine_coords_join[inner-expected1]', 'xarray/tests/test_combine.py::TestCombineAuto::test_combine_coords_join[left-expected2]', 'xarray/tests/test_combine.py::TestCombineAuto::test_combine_coords_join[right-expected3]', 'xarray/tests/test_combine.py::TestCombineAuto::test_combine_coords_join_exact', 'xarray/tests/test_combine.py::TestCombineAuto::test_infer_order_from_coords', 'xarray/tests/test_combine.py::TestCombineAuto::test_combine_leaving_bystander_dimensions', 'xarray/tests/test_combine.py::TestCombineAuto::test_combine_by_coords_previously_failed', 'xarray/tests/test_combine.py::TestCombineAuto::test_combine_by_coords_still_fails', 'xarray/tests/test_combine.py::TestCombineAuto::test_combine_by_coords_no_concat', 'xarray/tests/test_combine.py::TestCombineAuto::test_check_for_impossible_ordering', 'xarray/tests/test_combine.py::TestAutoCombineOldAPI::test_auto_combine', 'xarray/tests/test_combine.py::TestAutoCombineOldAPI::test_auto_combine_previously_failed', 'xarray/tests/test_combine.py::TestAutoCombineOldAPI::test_auto_combine_no_concat', 'xarray/tests/test_combine.py::TestAutoCombineOldAPI::test_auto_combine_order_by_appearance_not_coords', 'xarray/tests/test_combine.py::TestAutoCombineOldAPI::test_auto_combine_fill_value[fill_value0]', 'xarray/tests/test_combine.py::TestAutoCombineOldAPI::test_auto_combine_fill_value[2]', 'xarray/tests/test_combine.py::TestAutoCombineOldAPI::test_auto_combine_fill_value[2.0]', 'xarray/tests/test_combine.py::TestAutoCombineDeprecation::test_auto_combine_with_concat_dim', 'xarray/tests/test_combine.py::TestAutoCombineDeprecation::test_auto_combine_with_merge_and_concat', 'xarray/tests/test_combine.py::TestAutoCombineDeprecation::test_auto_combine_with_coords', 'xarray/tests/test_combine.py::TestAutoCombineDeprecation::test_auto_combine_without_coords', 'xarray/tests/test_concat.py::test_concat_compat', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_simple[dim1-different]', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_simple[dim1-minimal]', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_simple[dim2-different]', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_simple[dim2-minimal]', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_2', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_coords_kwarg[dim1-different]', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_coords_kwarg[dim1-minimal]', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_coords_kwarg[dim1-all]', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_coords_kwarg[dim2-different]', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_coords_kwarg[dim2-minimal]', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_coords_kwarg[dim2-all]', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_dim_precedence', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_data_vars', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_coords', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_constant_index', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_size0', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_autoalign', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_errors', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_join_kwarg', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_promote_shape', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_do_not_promote', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_dim_is_variable', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_multiindex', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_fill_value[fill_value0]', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_fill_value[2]', 'xarray/tests/test_concat.py::TestConcatDataset::test_concat_fill_value[2.0]'], 'failure': ['xarray/tests/test_combine.py::TestNestedCombine::test_concat_name_symmetry', 'xarray/tests/test_concat.py::TestConcatDataArray::test_concat', 'xarray/tests/test_concat.py::TestConcatDataArray::test_concat_encoding', 'xarray/tests/test_concat.py::TestConcatDataArray::test_concat_lazy', 'xarray/tests/test_concat.py::TestConcatDataArray::test_concat_fill_value[fill_value0]', 'xarray/tests/test_concat.py::TestConcatDataArray::test_concat_fill_value[2]', 'xarray/tests/test_concat.py::TestConcatDataArray::test_concat_fill_value[2.0]', 'xarray/tests/test_concat.py::TestConcatDataArray::test_concat_join_kwarg']}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for pydata__xarray-3364: resolved: False
+2025-05-14 14:15:47,830 - INFO - Attempting to stop container sweb.eval.pydata__xarray-3364.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:16:02,995 - INFO - Attempting to remove container sweb.eval.pydata__xarray-3364.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:16:03,013 - INFO - Container sweb.eval.pydata__xarray-3364.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:16:03,013 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.pydata_1776_xarray-3364:latest...
+2025-05-14 14:16:03,024 - INFO - Image swebench/sweb.eval.x86_64.pydata_1776_xarray-3364:latest removed.

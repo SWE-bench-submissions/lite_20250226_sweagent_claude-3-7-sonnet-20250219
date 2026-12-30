@@ -1,0 +1,107 @@
+2025-05-14 14:03:37,107 - INFO - Creating container for django__django-15202...
+2025-05-14 14:03:37,160 - INFO - Container for django__django-15202 created: dca68bde1e86b4d4bb7465309b50ec46015159d2df2ba459121ecae2565ea1f2
+2025-05-14 14:03:37,311 - INFO - Container for django__django-15202 started: dca68bde1e86b4d4bb7465309b50ec46015159d2df2ba459121ecae2565ea1f2
+2025-05-14 14:03:37,311 - INFO - Intermediate patch for django__django-15202 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-15202/patch.diff, now applying to container...
+2025-05-14 14:03:37,403 - INFO - >>>>> Applied Patch:
+Checking patch django/core/validators.py...
+Applied patch django/core/validators.py cleanly.
+
+2025-05-14 14:03:42,513 - INFO - Git diff before:
+diff --git a/django/core/validators.py b/django/core/validators.py
+index 72fbe15551..53980799f5 100644
+--- a/django/core/validators.py
++++ b/django/core/validators.py
+@@ -127,20 +127,25 @@ class URLValidator(RegexValidator):
+                 raise
+         else:
+             # Now verify IPv6 in the netloc part
+-            host_match = re.search(r'^\[(.+)\](?::\d{1,5})?$', urlsplit(value).netloc)
+-            if host_match:
+-                potential_ip = host_match[1]
+-                try:
+-                    validate_ipv6_address(potential_ip)
+-                except ValidationError:
++            try:
++                url_parts = urlsplit(value)
++                host_match = re.search(r'^\[(.+)\](?::\d{1,5})?$', url_parts.netloc)
++                if host_match:
++                    potential_ip = host_match[1]
++                    try:
++                        validate_ipv6_address(potential_ip)
++                    except ValidationError:
++                        raise ValidationError(self.message, code=self.code, params={'value': value})
++
++                # The maximum length of a full host name is 253 characters per RFC 1034
++                # section 3.1. It's defined to be 255 bytes or less, but this includes
++                # one byte for the length of the name and one byte for the trailing dot
++                # that's used to indicate absolute names in DNS.
++                if url_parts.hostname and len(url_parts.hostname) > 253:
+                     raise ValidationError(self.message, code=self.code, params={'value': value})
+-
+-        # The maximum length of a full host name is 253 characters per RFC 1034
+-        # section 3.1. It's defined to be 255 bytes or less, but this includes
+-        # one byte for the length of the name and one byte for the trailing dot
+-        # that's used to indicate absolute names in DNS.
+-        if len(urlsplit(value).hostname) > 253:
+-            raise ValidationError(self.message, code=self.code, params={'value': value})
++            except ValueError:
++                # urlsplit can raise ValueError for malformed URLs
++                raise ValidationError(self.message, code=self.code, params={'value': value})
+ 
+ 
+ integer_validator = RegexValidator(
+2025-05-14 14:03:42,513 - INFO - Eval script for django__django-15202 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-15202/eval.sh; copying to container...
+2025-05-14 14:03:48,749 - INFO - Test runtime: 6.19 seconds
+2025-05-14 14:03:48,749 - INFO - Test output for django__django-15202 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-15202/test_output.txt
+2025-05-14 14:03:48,792 - INFO - Git diff after:
+diff --git a/django/core/validators.py b/django/core/validators.py
+index 72fbe15551..53980799f5 100644
+--- a/django/core/validators.py
++++ b/django/core/validators.py
+@@ -127,20 +127,25 @@ class URLValidator(RegexValidator):
+                 raise
+         else:
+             # Now verify IPv6 in the netloc part
+-            host_match = re.search(r'^\[(.+)\](?::\d{1,5})?$', urlsplit(value).netloc)
+-            if host_match:
+-                potential_ip = host_match[1]
+-                try:
+-                    validate_ipv6_address(potential_ip)
+-                except ValidationError:
++            try:
++                url_parts = urlsplit(value)
++                host_match = re.search(r'^\[(.+)\](?::\d{1,5})?$', url_parts.netloc)
++                if host_match:
++                    potential_ip = host_match[1]
++                    try:
++                        validate_ipv6_address(potential_ip)
++                    except ValidationError:
++                        raise ValidationError(self.message, code=self.code, params={'value': value})
++
++                # The maximum length of a full host name is 253 characters per RFC 1034
++                # section 3.1. It's defined to be 255 bytes or less, but this includes
++                # one byte for the length of the name and one byte for the trailing dot
++                # that's used to indicate absolute names in DNS.
++                if url_parts.hostname and len(url_parts.hostname) > 253:
+                     raise ValidationError(self.message, code=self.code, params={'value': value})
+-
+-        # The maximum length of a full host name is 253 characters per RFC 1034
+-        # section 3.1. It's defined to be 255 bytes or less, but this includes
+-        # one byte for the length of the name and one byte for the trailing dot
+-        # that's used to indicate absolute names in DNS.
+-        if len(urlsplit(value).hostname) > 253:
+-            raise ValidationError(self.message, code=self.code, params={'value': value})
++            except ValueError:
++                # urlsplit can raise ValueError for malformed URLs
++                raise ValidationError(self.message, code=self.code, params={'value': value})
+ 
+ 
+ integer_validator = RegexValidator(
+2025-05-14 14:03:48,792 - INFO - Grading answer for django__django-15202...
+2025-05-14 14:03:48,793 - INFO - report: {'django__django-15202': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['test_urlfield_clean_invalid (forms_tests.field_tests.test_urlfield.URLFieldTest)', 'test_urlfield_clean_not_required (forms_tests.field_tests.test_urlfield.URLFieldTest)']}, 'PASS_TO_PASS': {'success': ['test_urlfield_clean (forms_tests.field_tests.test_urlfield.URLFieldTest)', 'test_urlfield_clean_required (forms_tests.field_tests.test_urlfield.URLFieldTest)', 'test_urlfield_strip_on_none_value (forms_tests.field_tests.test_urlfield.URLFieldTest)', 'test_urlfield_unable_to_set_strip_kwarg (forms_tests.field_tests.test_urlfield.URLFieldTest)', 'test_urlfield_widget (forms_tests.field_tests.test_urlfield.URLFieldTest)', 'test_urlfield_widget_max_min_length (forms_tests.field_tests.test_urlfield.URLFieldTest)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-15202: resolved: False
+2025-05-14 14:03:48,793 - INFO - Attempting to stop container sweb.eval.django__django-15202.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:04:03,943 - INFO - Attempting to remove container sweb.eval.django__django-15202.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:04:03,967 - INFO - Container sweb.eval.django__django-15202.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:04:03,968 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.django_1776_django-15202:latest...
+2025-05-14 14:04:03,978 - INFO - Image swebench/sweb.eval.x86_64.django_1776_django-15202:latest removed.

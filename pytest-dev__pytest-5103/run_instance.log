@@ -1,0 +1,495 @@
+2025-05-14 14:16:38,151 - INFO - Creating container for pytest-dev__pytest-5103...
+2025-05-14 14:16:38,214 - INFO - Container for pytest-dev__pytest-5103 created: a66269c2899c2ebde9870ce5dcfeec60df5167fc919918b23c496ac300032297
+2025-05-14 14:16:38,363 - INFO - Container for pytest-dev__pytest-5103 started: a66269c2899c2ebde9870ce5dcfeec60df5167fc919918b23c496ac300032297
+2025-05-14 14:16:38,363 - INFO - Intermediate patch for pytest-dev__pytest-5103 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pytest-dev__pytest-5103/patch.diff, now applying to container...
+2025-05-14 14:16:38,467 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:37: trailing whitespace.
+        
+/tmp/patch.diff:46: trailing whitespace.
+        if (isinstance(call.func, ast.Name) and 
+/tmp/patch.diff:47: trailing whitespace.
+            call.func.id in ('all', 'any') and 
+/tmp/patch.diff:48: trailing whitespace.
+            len(call.args) == 1 and 
+/tmp/patch.diff:50: trailing whitespace.
+            
+Checking patch conftest.py...
+Checking patch src/_pytest/assertion/rewrite.py...
+Checking patch src/_pytest/assertion/unroll.py...
+Checking patch src/_pytest/assertion/unroll_iterables.py...
+Checking patch src/_pytest/assertion/util.py...
+Checking patch src/_pytest/plugin_unroll.py...
+Checking patch src/_pytest/unroll.py...
+Applied patch conftest.py cleanly.
+Applied patch src/_pytest/assertion/rewrite.py cleanly.
+Applied patch src/_pytest/assertion/unroll.py cleanly.
+Applied patch src/_pytest/assertion/unroll_iterables.py cleanly.
+Applied patch src/_pytest/assertion/util.py cleanly.
+Applied patch src/_pytest/plugin_unroll.py cleanly.
+Applied patch src/_pytest/unroll.py cleanly.
+warning: squelched 93 whitespace errors
+warning: 98 lines add whitespace errors.
+
+2025-05-14 14:16:38,915 - INFO - Git diff before:
+diff --git a/src/_pytest/assertion/rewrite.py b/src/_pytest/assertion/rewrite.py
+index 2903b8995..7b8cc5781 100644
+--- a/src/_pytest/assertion/rewrite.py
++++ b/src/_pytest/assertion/rewrite.py
+@@ -24,6 +24,7 @@ from _pytest.assertion import util
+ from _pytest.assertion.util import (  # noqa: F401
+     format_explanation as _format_explanation,
+ )
++from _pytest.assertion.unroll_iterables import unroll_all_any
+ from _pytest.compat import spec_from_file_location
+ from _pytest.pathlib import fnmatch_ex
+ from _pytest.pathlib import PurePath
+@@ -820,6 +821,12 @@ class AssertionRewriter(ast.NodeVisitor):
+         the expression is false.
+ 
+         """
++        # Check if this is an assertion with an all() or any() call
++        # If so, unroll it to a for loop
++        unrolled = unroll_all_any(assert_)
++        if unrolled:
++            return unrolled
++        
+         if isinstance(assert_.test, ast.Tuple) and len(assert_.test.elts) >= 1:
+             from _pytest.warning_types import PytestAssertRewriteWarning
+             import warnings
+@@ -968,6 +975,30 @@ warn_explicit(
+         """
+         visit `ast.Call` nodes on Python3.5 and after
+         """
++        # Special handling for all() and any() calls
++        if (isinstance(call.func, ast.Name) and 
++            call.func.id in ('all', 'any') and 
++            len(call.args) == 1 and 
++            not call.keywords):
++            
++            # Try to unroll the all()/any() call
++            unrolled = rewrite_all_any(call)
++            if unrolled:
++                # The first statements are assignments and the for loop
++                for stmt in unrolled[:-1]:
++                    self.statements.append(stmt)
++                
++                # The last statement is the result variable
++                result = unrolled[-1]
++                
++                # Create an explanation
++                func_name = call.func.id
++                arg_expl = self.explanation_param(self.display(call.args[0]))
++                expl = "%s(%s)" % (func_name, arg_expl)
++                
++                return result, expl
++        
++        # Regular handling for other calls
+         new_func, func_expl = self.visit(call.func)
+         arg_expls = []
+         new_args = []
+@@ -983,13 +1014,15 @@ warn_explicit(
+                 arg_expls.append(keyword.arg + "=" + expl)
+             else:  # **args have `arg` keywords with an .arg of None
+                 arg_expls.append("**" + expl)
+-
++        
+         expl = "%s(%s)" % (func_expl, ", ".join(arg_expls))
+         new_call = ast.Call(new_func, new_args, new_kwargs)
+         res = self.assign(new_call)
+         res_expl = self.explanation_param(self.display(res))
+         outer_expl = "%s\n{%s = %s\n}" % (res_expl, res_expl, expl)
+         return res, outer_expl
++        
++
+ 
+     def visit_Starred(self, starred):
+         # From Python 3.5, a Starred node can appear in a function call
+@@ -1001,6 +1034,32 @@ warn_explicit(
+         """
+         visit `ast.Call nodes on 3.4 and below`
+         """
++        # Special handling for all() and any() calls
++        if (isinstance(call.func, ast.Name) and 
++            call.func.id in ('all', 'any') and 
++            len(call.args) == 1 and 
++            not call.keywords and
++            not call.starargs and
++            not call.kwargs):
++            
++            # Try to unroll the all()/any() call
++            unrolled = rewrite_all_any(call)
++            if unrolled:
++                # The first statements are assignments and the for loop
++                for stmt in unrolled[:-1]:
++                    self.statements.append(stmt)
++                
++                # The last statement is the result variable
++                result = unrolled[-1]
++                
++                # Create an explanation
++                func_name = call.func.id
++                arg_expl = self.explanation_param(self.display(call.args[0]))
++                expl = "%s(%s)" % (func_name, arg_expl)
++                
++                return result, expl
++        
++        # Regular handling for other calls
+         new_func, func_expl = self.visit(call.func)
+         arg_expls = []
+         new_args = []
+@@ -1020,6 +1079,7 @@ warn_explicit(
+         if call.kwargs:
+             new_kwarg, expl = self.visit(call.kwargs)
+             arg_expls.append("**" + expl)
++                    
+         expl = "%s(%s)" % (func_expl, ", ".join(arg_expls))
+         new_call = ast.Call(new_func, new_args, new_kwargs, new_star, new_kwarg)
+         res = self.assign(new_call)
+diff --git a/src/_pytest/assertion/util.py b/src/_pytest/assertion/util.py
+index b53646859..a63786889 100644
+--- a/src/_pytest/assertion/util.py
++++ b/src/_pytest/assertion/util.py
+@@ -135,6 +135,28 @@ def isiterable(obj):
+         return False
+ 
+ 
++def _explain_all_any_call(value, iterable, func_name):
++    """Return a detailed explanation for all() or any() call failures.
++    
++    For all(), we want to show the first failing item.
++    For any(), we want to show that all items failed.
++    """
++    explanation = []
++    
++    if func_name == "all" and value is False:
++        # For all(), find the first item that's falsey
++        if hasattr(iterable, "__iter__") and not isinstance(iterable, (str, bytes)):
++            for i, item in enumerate(iterable):
++                if not item:
++                    explanation.append(u"First failing element: {!r} at index {}".format(item, i))
++                    break
++    elif func_name == "any" and value is False:
++        # For any(), show that all items are falsey
++        if hasattr(iterable, "__iter__") and not isinstance(iterable, (str, bytes)):
++            explanation.append(u"All elements are falsey")
++            
++    return explanation
++
+ def assertrepr_compare(config, op, left, right):
+     """Return specialised explanations for some operators/operands"""
+     width = 80 - 15 - len(op) - 2  # 15 chars indentation, 1 space around op
+@@ -146,30 +168,53 @@ def assertrepr_compare(config, op, left, right):
+     verbose = config.getoption("verbose")
+     explanation = None
+     try:
+-        if op == "==":
+-            if istext(left) and istext(right):
+-                explanation = _diff_text(left, right, verbose)
+-            else:
+-                if issequence(left) and issequence(right):
+-                    explanation = _compare_eq_sequence(left, right, verbose)
+-                elif isset(left) and isset(right):
+-                    explanation = _compare_eq_set(left, right, verbose)
+-                elif isdict(left) and isdict(right):
+-                    explanation = _compare_eq_dict(left, right, verbose)
+-                elif type(left) == type(right) and (isdatacls(left) or isattrs(left)):
+-                    type_fn = (isdatacls, isattrs)
+-                    explanation = _compare_eq_cls(left, right, verbose, type_fn)
+-                elif verbose > 0:
+-                    explanation = _compare_eq_verbose(left, right)
+-                if isiterable(left) and isiterable(right):
+-                    expl = _compare_eq_iterable(left, right, verbose)
+-                    if explanation is not None:
+-                        explanation.extend(expl)
+-                    else:
+-                        explanation = expl
+-        elif op == "not in":
+-            if istext(left) and istext(right):
+-                explanation = _notin_text(left, right, verbose)
++        # Special handling for all() and any() calls
++        if op == "==" and right is False:
++            if hasattr(left, "__name__") and left.__name__ in ("all", "any"):
++                # This is a direct comparison of all() or any() with False
++                # We can't get the iterable here, so we can't provide a detailed explanation
++                pass
++            elif isinstance(left, bool) and hasattr(left, "__func__") and hasattr(left.__func__, "__name__"):
++                # This might be the result of an all() or any() call
++                if left.__func__.__name__ in ("all", "any"):
++                    # Try to get the iterable from the frame locals
++                    import inspect
++                    frame = inspect.currentframe()
++                    try:
++                        while frame:
++                            if "iterable" in frame.f_locals:
++                                iterable = frame.f_locals["iterable"]
++                                explanation = _explain_all_any_call(left, iterable, left.__func__.__name__)
++                                break
++                            frame = frame.f_back
++                    finally:
++                        del frame
++        
++        if explanation is None:
++            if op == "==":
++                if istext(left) and istext(right):
++                    explanation = _diff_text(left, right, verbose)
++                else:
++                    if issequence(left) and issequence(right):
++                        explanation = _compare_eq_sequence(left, right, verbose)
++                    elif isset(left) and isset(right):
++                        explanation = _compare_eq_set(left, right, verbose)
++                    elif isdict(left) and isdict(right):
++                        explanation = _compare_eq_dict(left, right, verbose)
++                    elif type(left) == type(right) and (isdatacls(left) or isattrs(left)):
++                        type_fn = (isdatacls, isattrs)
++                        explanation = _compare_eq_cls(left, right, verbose, type_fn)
++                    elif verbose > 0:
++                        explanation = _compare_eq_verbose(left, right)
++                    if isiterable(left) and isiterable(right):
++                        expl = _compare_eq_iterable(left, right, verbose)
++                        if explanation is not None:
++                            explanation.extend(expl)
++                        else:
++                            explanation = expl
++            elif op == "not in":
++                if istext(left) and istext(right):
++                    explanation = _notin_text(left, right, verbose)
+     except outcomes.Exit:
+         raise
+     except Exception:
+2025-05-14 14:16:38,915 - INFO - Eval script for pytest-dev__pytest-5103 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pytest-dev__pytest-5103/eval.sh; copying to container...
+2025-05-14 14:16:43,738 - INFO - Test runtime: 4.78 seconds
+2025-05-14 14:16:43,738 - INFO - Test output for pytest-dev__pytest-5103 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pytest-dev__pytest-5103/test_output.txt
+2025-05-14 14:16:43,779 - INFO - Git diff after:
+diff --git a/src/_pytest/assertion/rewrite.py b/src/_pytest/assertion/rewrite.py
+index 2903b8995..7b8cc5781 100644
+--- a/src/_pytest/assertion/rewrite.py
++++ b/src/_pytest/assertion/rewrite.py
+@@ -24,6 +24,7 @@ from _pytest.assertion import util
+ from _pytest.assertion.util import (  # noqa: F401
+     format_explanation as _format_explanation,
+ )
++from _pytest.assertion.unroll_iterables import unroll_all_any
+ from _pytest.compat import spec_from_file_location
+ from _pytest.pathlib import fnmatch_ex
+ from _pytest.pathlib import PurePath
+@@ -820,6 +821,12 @@ class AssertionRewriter(ast.NodeVisitor):
+         the expression is false.
+ 
+         """
++        # Check if this is an assertion with an all() or any() call
++        # If so, unroll it to a for loop
++        unrolled = unroll_all_any(assert_)
++        if unrolled:
++            return unrolled
++        
+         if isinstance(assert_.test, ast.Tuple) and len(assert_.test.elts) >= 1:
+             from _pytest.warning_types import PytestAssertRewriteWarning
+             import warnings
+@@ -968,6 +975,30 @@ warn_explicit(
+         """
+         visit `ast.Call` nodes on Python3.5 and after
+         """
++        # Special handling for all() and any() calls
++        if (isinstance(call.func, ast.Name) and 
++            call.func.id in ('all', 'any') and 
++            len(call.args) == 1 and 
++            not call.keywords):
++            
++            # Try to unroll the all()/any() call
++            unrolled = rewrite_all_any(call)
++            if unrolled:
++                # The first statements are assignments and the for loop
++                for stmt in unrolled[:-1]:
++                    self.statements.append(stmt)
++                
++                # The last statement is the result variable
++                result = unrolled[-1]
++                
++                # Create an explanation
++                func_name = call.func.id
++                arg_expl = self.explanation_param(self.display(call.args[0]))
++                expl = "%s(%s)" % (func_name, arg_expl)
++                
++                return result, expl
++        
++        # Regular handling for other calls
+         new_func, func_expl = self.visit(call.func)
+         arg_expls = []
+         new_args = []
+@@ -983,13 +1014,15 @@ warn_explicit(
+                 arg_expls.append(keyword.arg + "=" + expl)
+             else:  # **args have `arg` keywords with an .arg of None
+                 arg_expls.append("**" + expl)
+-
++        
+         expl = "%s(%s)" % (func_expl, ", ".join(arg_expls))
+         new_call = ast.Call(new_func, new_args, new_kwargs)
+         res = self.assign(new_call)
+         res_expl = self.explanation_param(self.display(res))
+         outer_expl = "%s\n{%s = %s\n}" % (res_expl, res_expl, expl)
+         return res, outer_expl
++        
++
+ 
+     def visit_Starred(self, starred):
+         # From Python 3.5, a Starred node can appear in a function call
+@@ -1001,6 +1034,32 @@ warn_explicit(
+         """
+         visit `ast.Call nodes on 3.4 and below`
+         """
++        # Special handling for all() and any() calls
++        if (isinstance(call.func, ast.Name) and 
++            call.func.id in ('all', 'any') and 
++            len(call.args) == 1 and 
++            not call.keywords and
++            not call.starargs and
++            not call.kwargs):
++            
++            # Try to unroll the all()/any() call
++            unrolled = rewrite_all_any(call)
++            if unrolled:
++                # The first statements are assignments and the for loop
++                for stmt in unrolled[:-1]:
++                    self.statements.append(stmt)
++                
++                # The last statement is the result variable
++                result = unrolled[-1]
++                
++                # Create an explanation
++                func_name = call.func.id
++                arg_expl = self.explanation_param(self.display(call.args[0]))
++                expl = "%s(%s)" % (func_name, arg_expl)
++                
++                return result, expl
++        
++        # Regular handling for other calls
+         new_func, func_expl = self.visit(call.func)
+         arg_expls = []
+         new_args = []
+@@ -1020,6 +1079,7 @@ warn_explicit(
+         if call.kwargs:
+             new_kwarg, expl = self.visit(call.kwargs)
+             arg_expls.append("**" + expl)
++                    
+         expl = "%s(%s)" % (func_expl, ", ".join(arg_expls))
+         new_call = ast.Call(new_func, new_args, new_kwargs, new_star, new_kwarg)
+         res = self.assign(new_call)
+diff --git a/src/_pytest/assertion/util.py b/src/_pytest/assertion/util.py
+index b53646859..a63786889 100644
+--- a/src/_pytest/assertion/util.py
++++ b/src/_pytest/assertion/util.py
+@@ -135,6 +135,28 @@ def isiterable(obj):
+         return False
+ 
+ 
++def _explain_all_any_call(value, iterable, func_name):
++    """Return a detailed explanation for all() or any() call failures.
++    
++    For all(), we want to show the first failing item.
++    For any(), we want to show that all items failed.
++    """
++    explanation = []
++    
++    if func_name == "all" and value is False:
++        # For all(), find the first item that's falsey
++        if hasattr(iterable, "__iter__") and not isinstance(iterable, (str, bytes)):
++            for i, item in enumerate(iterable):
++                if not item:
++                    explanation.append(u"First failing element: {!r} at index {}".format(item, i))
++                    break
++    elif func_name == "any" and value is False:
++        # For any(), show that all items are falsey
++        if hasattr(iterable, "__iter__") and not isinstance(iterable, (str, bytes)):
++            explanation.append(u"All elements are falsey")
++            
++    return explanation
++
+ def assertrepr_compare(config, op, left, right):
+     """Return specialised explanations for some operators/operands"""
+     width = 80 - 15 - len(op) - 2  # 15 chars indentation, 1 space around op
+@@ -146,30 +168,53 @@ def assertrepr_compare(config, op, left, right):
+     verbose = config.getoption("verbose")
+     explanation = None
+     try:
+-        if op == "==":
+-            if istext(left) and istext(right):
+-                explanation = _diff_text(left, right, verbose)
+-            else:
+-                if issequence(left) and issequence(right):
+-                    explanation = _compare_eq_sequence(left, right, verbose)
+-                elif isset(left) and isset(right):
+-                    explanation = _compare_eq_set(left, right, verbose)
+-                elif isdict(left) and isdict(right):
+-                    explanation = _compare_eq_dict(left, right, verbose)
+-                elif type(left) == type(right) and (isdatacls(left) or isattrs(left)):
+-                    type_fn = (isdatacls, isattrs)
+-                    explanation = _compare_eq_cls(left, right, verbose, type_fn)
+-                elif verbose > 0:
+-                    explanation = _compare_eq_verbose(left, right)
+-                if isiterable(left) and isiterable(right):
+-                    expl = _compare_eq_iterable(left, right, verbose)
+-                    if explanation is not None:
+-                        explanation.extend(expl)
+-                    else:
+-                        explanation = expl
+-        elif op == "not in":
+-            if istext(left) and istext(right):
+-                explanation = _notin_text(left, right, verbose)
++        # Special handling for all() and any() calls
++        if op == "==" and right is False:
++            if hasattr(left, "__name__") and left.__name__ in ("all", "any"):
++                # This is a direct comparison of all() or any() with False
++                # We can't get the iterable here, so we can't provide a detailed explanation
++                pass
++            elif isinstance(left, bool) and hasattr(left, "__func__") and hasattr(left.__func__, "__name__"):
++                # This might be the result of an all() or any() call
++                if left.__func__.__name__ in ("all", "any"):
++                    # Try to get the iterable from the frame locals
++                    import inspect
++                    frame = inspect.currentframe()
++                    try:
++                        while frame:
++                            if "iterable" in frame.f_locals:
++                                iterable = frame.f_locals["iterable"]
++                                explanation = _explain_all_any_call(left, iterable, left.__func__.__name__)
++                                break
++                            frame = frame.f_back
++                    finally:
++                        del frame
++        
++        if explanation is None:
++            if op == "==":
++                if istext(left) and istext(right):
++                    explanation = _diff_text(left, right, verbose)
++                else:
++                    if issequence(left) and issequence(right):
++                        explanation = _compare_eq_sequence(left, right, verbose)
++                    elif isset(left) and isset(right):
++                        explanation = _compare_eq_set(left, right, verbose)
++                    elif isdict(left) and isdict(right):
++                        explanation = _compare_eq_dict(left, right, verbose)
++                    elif type(left) == type(right) and (isdatacls(left) or isattrs(left)):
++                        type_fn = (isdatacls, isattrs)
++                        explanation = _compare_eq_cls(left, right, verbose, type_fn)
++                    elif verbose > 0:
++                        explanation = _compare_eq_verbose(left, right)
++                    if isiterable(left) and isiterable(right):
++                        expl = _compare_eq_iterable(left, right, verbose)
++                        if explanation is not None:
++                            explanation.extend(expl)
++                        else:
++                            explanation = expl
++            elif op == "not in":
++                if istext(left) and istext(right):
++                    explanation = _notin_text(left, right, verbose)
+     except outcomes.Exit:
+         raise
+     except Exception:
+2025-05-14 14:16:43,780 - INFO - Grading answer for pytest-dev__pytest-5103...
+2025-05-14 14:16:43,780 - INFO - report: {'pytest-dev__pytest-5103': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['testing/test_assertrewrite.py::TestAssertionRewrite::test_unroll_expression']}, 'PASS_TO_PASS': {'success': [], 'failure': ['testing/test_assertrewrite.py::TestAssertionRewrite::test_place_initial_imports', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_dont_rewrite', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_name', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_dont_rewrite_if_hasattr_fails', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_assert_already_has_message', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_boolop', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_short_circuit_evaluation', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_unary_op', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_binary_op', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_boolop_percent', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_call', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_attribute', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_comparisons', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_len', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_custom_reprcompare', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_assert_raising_nonzero_in_comparison', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_formatchar', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_custom_repr', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_custom_repr_non_ascii', 'testing/test_assertrewrite.py::TestAssertionRewriteHookDetails::test_read_pyc', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_dont_rewrite_plugin', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_assertion_message', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_assertion_message_multiline', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_assertion_message_tuple', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_assertion_message_expr', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_assertion_message_escape', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_assertion_messages_bytes', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_at_operator_issue1290', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_starred_with_side_effect', 'testing/test_assertrewrite.py::TestAssertionRewrite::test_for_loop', 'testing/test_assertrewrite.py::TestRewriteOnImport::test_pycache_is_a_file', 'testing/test_assertrewrite.py::TestRewriteOnImport::test_pycache_is_readonly', 'testing/test_assertrewrite.py::TestRewriteOnImport::test_zipfile', 'testing/test_assertrewrite.py::TestRewriteOnImport::test_readonly', 'testing/test_assertrewrite.py::TestRewriteOnImport::test_dont_write_bytecode', 'testing/test_assertrewrite.py::TestRewriteOnImport::test_orphaned_pyc_file', 'testing/test_assertrewrite.py::TestRewriteOnImport::test_pyc_vs_pyo', 'testing/test_assertrewrite.py::TestRewriteOnImport::test_package', 'testing/test_assertrewrite.py::TestRewriteOnImport::test_translate_newlines', 'testing/test_assertrewrite.py::TestRewriteOnImport::test_package_without__init__py', 'testing/test_assertrewrite.py::TestRewriteOnImport::test_rewrite_warning', 'testing/test_assertrewrite.py::TestRewriteOnImport::test_rewrite_module_imported_from_conftest', 'testing/test_assertrewrite.py::TestRewriteOnImport::test_remember_rewritten_modules', 'testing/test_assertrewrite.py::TestRewriteOnImport::test_rewrite_warning_using_pytest_plugins', 'testing/test_assertrewrite.py::TestRewriteOnImport::test_rewrite_warning_using_pytest_plugins_env_var', 'testing/test_assertrewrite.py::TestAssertionRewriteHookDetails::test_loader_is_package_false_for_module', 'testing/test_assertrewrite.py::TestAssertionRewriteHookDetails::test_loader_is_package_true_for_package', 'testing/test_assertrewrite.py::TestAssertionRewriteHookDetails::test_sys_meta_path_munged', 'testing/test_assertrewrite.py::TestAssertionRewriteHookDetails::test_write_pyc', 'testing/test_assertrewrite.py::TestAssertionRewriteHookDetails::test_resources_provider_for_loader', 'testing/test_assertrewrite.py::TestAssertionRewriteHookDetails::test_reload_is_same', 'testing/test_assertrewrite.py::TestAssertionRewriteHookDetails::test_reload_reloads', 'testing/test_assertrewrite.py::TestAssertionRewriteHookDetails::test_get_data_support', 'testing/test_assertrewrite.py::test_issue731', 'testing/test_assertrewrite.py::TestIssue925::test_simple_case', 'testing/test_assertrewrite.py::TestIssue925::test_long_case', 'testing/test_assertrewrite.py::TestIssue925::test_many_brackets', 'testing/test_assertrewrite.py::TestIssue2121::test_rewrite_python_files_contain_subdirs', 'testing/test_assertrewrite.py::test_source_mtime_long_long[-1]', 'testing/test_assertrewrite.py::test_source_mtime_long_long[1]', 'testing/test_assertrewrite.py::test_rewrite_infinite_recursion', 'testing/test_assertrewrite.py::TestEarlyRewriteBailout::test_basic', 'testing/test_assertrewrite.py::TestEarlyRewriteBailout::test_pattern_contains_subdirectories', 'testing/test_assertrewrite.py::TestEarlyRewriteBailout::test_cwd_changed']}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for pytest-dev__pytest-5103: resolved: False
+2025-05-14 14:16:43,780 - INFO - Attempting to stop container sweb.eval.pytest-dev__pytest-5103.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:16:58,940 - INFO - Attempting to remove container sweb.eval.pytest-dev__pytest-5103.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:16:58,953 - INFO - Container sweb.eval.pytest-dev__pytest-5103.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:16:58,953 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-5103:latest...
+2025-05-14 14:16:58,961 - INFO - Image swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-5103:latest removed.

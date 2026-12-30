@@ -1,0 +1,125 @@
+2025-05-14 14:13:47,280 - INFO - Creating container for mwaskom__seaborn-3010...
+2025-05-14 14:13:47,465 - INFO - Container for mwaskom__seaborn-3010 created: 4d4f58636640b8f3c54fd00ce443ab27f0674019ff439589873930cd40ade100
+2025-05-14 14:13:47,659 - INFO - Container for mwaskom__seaborn-3010 started: 4d4f58636640b8f3c54fd00ce443ab27f0674019ff439589873930cd40ade100
+2025-05-14 14:13:47,659 - INFO - Intermediate patch for mwaskom__seaborn-3010 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/mwaskom__seaborn-3010/patch.diff, now applying to container...
+2025-05-14 14:13:47,762 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:15: trailing whitespace.
+        
+/tmp/patch.diff:18: trailing whitespace.
+        
+/tmp/patch.diff:22: trailing whitespace.
+        
+/tmp/patch.diff:28: trailing whitespace.
+        
+/tmp/patch.diff:32: trailing whitespace.
+            
+Checking patch seaborn/_stats/regression.py...
+Applied patch seaborn/_stats/regression.py cleanly.
+warning: squelched 1 whitespace error
+warning: 6 lines add whitespace errors.
+
+2025-05-14 14:13:48,068 - INFO - Git diff before:
+diff --git a/seaborn/_stats/regression.py b/seaborn/_stats/regression.py
+index 7b7ddc8d..ed38b49b 100644
+--- a/seaborn/_stats/regression.py
++++ b/seaborn/_stats/regression.py
+@@ -23,15 +23,33 @@ class PolyFit(Stat):
+ 
+         x = data["x"]
+         y = data["y"]
+-        if x.nunique() <= self.order:
+-            # TODO warn?
+-            xx = yy = []
+-        else:
+-            p = np.polyfit(x, y, self.order)
+-            xx = np.linspace(x.min(), x.max(), self.gridsize)
++        
++        # Create a mask for non-null values in both x and y
++        valid_mask = ~(pd.isna(x) | pd.isna(y))
++        
++        # Filter out missing values
++        x_valid = x[valid_mask]
++        y_valid = y[valid_mask]
++        
++        # Check if we have enough valid data points
++        if len(x_valid) <= self.order:
++            # Not enough valid data points to fit polynomial of the given order
++            # Return empty DataFrame with correct columns
++            return pd.DataFrame(columns=["x", "y"])
++        
++        try:
++            # Fit polynomial to valid data points
++            p = np.polyfit(x_valid, y_valid, self.order)
++            
++            # Use min/max of valid data for the range
++            xx = np.linspace(x_valid.min(), x_valid.max(), self.gridsize)
+             yy = np.polyval(p, xx)
+-
+-        return pd.DataFrame(dict(x=xx, y=yy))
++            
++            return pd.DataFrame({"x": xx, "y": yy})
++        except Exception:
++            # Handle any other numerical errors that might occur
++            # (e.g., if all x values are the same)
++            return pd.DataFrame(columns=["x", "y"])
+ 
+     # TODO we should have a way of identifying the method that will be applied
+     # and then only define __call__ on a base-class of stats with this pattern
+2025-05-14 14:13:48,069 - INFO - Eval script for mwaskom__seaborn-3010 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/mwaskom__seaborn-3010/eval.sh; copying to container...
+2025-05-14 14:13:54,997 - INFO - Test runtime: 6.88 seconds
+2025-05-14 14:13:54,997 - INFO - Test output for mwaskom__seaborn-3010 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/mwaskom__seaborn-3010/test_output.txt
+2025-05-14 14:13:55,085 - INFO - Git diff after:
+diff --git a/seaborn/_stats/regression.py b/seaborn/_stats/regression.py
+index 7b7ddc8d..ed38b49b 100644
+--- a/seaborn/_stats/regression.py
++++ b/seaborn/_stats/regression.py
+@@ -23,15 +23,33 @@ class PolyFit(Stat):
+ 
+         x = data["x"]
+         y = data["y"]
+-        if x.nunique() <= self.order:
+-            # TODO warn?
+-            xx = yy = []
+-        else:
+-            p = np.polyfit(x, y, self.order)
+-            xx = np.linspace(x.min(), x.max(), self.gridsize)
++        
++        # Create a mask for non-null values in both x and y
++        valid_mask = ~(pd.isna(x) | pd.isna(y))
++        
++        # Filter out missing values
++        x_valid = x[valid_mask]
++        y_valid = y[valid_mask]
++        
++        # Check if we have enough valid data points
++        if len(x_valid) <= self.order:
++            # Not enough valid data points to fit polynomial of the given order
++            # Return empty DataFrame with correct columns
++            return pd.DataFrame(columns=["x", "y"])
++        
++        try:
++            # Fit polynomial to valid data points
++            p = np.polyfit(x_valid, y_valid, self.order)
++            
++            # Use min/max of valid data for the range
++            xx = np.linspace(x_valid.min(), x_valid.max(), self.gridsize)
+             yy = np.polyval(p, xx)
+-
+-        return pd.DataFrame(dict(x=xx, y=yy))
++            
++            return pd.DataFrame({"x": xx, "y": yy})
++        except Exception:
++            # Handle any other numerical errors that might occur
++            # (e.g., if all x values are the same)
++            return pd.DataFrame(columns=["x", "y"])
+ 
+     # TODO we should have a way of identifying the method that will be applied
+     # and then only define __call__ on a base-class of stats with this pattern
+2025-05-14 14:13:55,085 - INFO - Grading answer for mwaskom__seaborn-3010...
+2025-05-14 14:13:55,085 - INFO - report: {'mwaskom__seaborn-3010': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['tests/_stats/test_regression.py::TestPolyFit::test_missing_data'], 'failure': []}, 'PASS_TO_PASS': {'success': ['tests/_stats/test_regression.py::TestPolyFit::test_no_grouper', 'tests/_stats/test_regression.py::TestPolyFit::test_one_grouper'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for mwaskom__seaborn-3010: resolved: True
+2025-05-14 14:13:55,085 - INFO - Attempting to stop container sweb.eval.mwaskom__seaborn-3010.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:14:31,264 - INFO - Attempting to remove container sweb.eval.mwaskom__seaborn-3010.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:14:31,305 - INFO - Container sweb.eval.mwaskom__seaborn-3010.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:14:31,305 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.mwaskom_1776_seaborn-3010:latest...
+2025-05-14 14:14:31,317 - INFO - Image swebench/sweb.eval.x86_64.mwaskom_1776_seaborn-3010:latest removed.

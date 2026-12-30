@@ -1,0 +1,167 @@
+2025-05-14 14:15:51,636 - INFO - Creating container for pydata__xarray-4248...
+2025-05-14 14:15:51,686 - INFO - Container for pydata__xarray-4248 created: a55d7afb6815b186a0b4d09e23302f904caa868318eff1651c637e45fccab7e0
+2025-05-14 14:15:51,839 - INFO - Container for pydata__xarray-4248 started: a55d7afb6815b186a0b4d09e23302f904caa868318eff1651c637e45fccab7e0
+2025-05-14 14:15:51,839 - INFO - Intermediate patch for pydata__xarray-4248 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pydata__xarray-4248/patch.diff, now applying to container...
+2025-05-14 14:15:51,931 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:10: trailing whitespace.
+    
+/tmp/patch.diff:15: trailing whitespace.
+    
+/tmp/patch.diff:27: trailing whitespace.
+    
+/tmp/patch.diff:35: trailing whitespace.
+    
+/tmp/patch.diff:48: trailing whitespace.
+    
+Checking patch xarray/core/formatting.py...
+Applied patch xarray/core/formatting.py cleanly.
+warning: squelched 3 whitespace errors
+warning: 8 lines add whitespace errors.
+
+2025-05-14 14:15:52,292 - INFO - Git diff before:
+diff --git a/xarray/core/formatting.py b/xarray/core/formatting.py
+index 28eaae5f..db09d804 100644
+--- a/xarray/core/formatting.py
++++ b/xarray/core/formatting.py
+@@ -278,7 +278,13 @@ def summarize_variable(
+             raise TypeError(f"`max_width` value of `{max_width}` is not a valid int")
+         else:
+             max_width = max_width_options
+-    first_col = pretty_print(f"  {marker} {name} ", col_width)
++    
++    # Check if the variable has a units attribute
++    units_str = ""
++    if hasattr(var, 'attrs') and 'units' in var.attrs and var.attrs['units']:
++        units_str = f", in {var.attrs['units']}"
++    
++    first_col = pretty_print(f"  {marker} {name}{units_str} ", col_width)
+     if var.dims:
+         dims_str = "({}) ".format(", ".join(map(str, var.dims)))
+     else:
+@@ -357,8 +363,18 @@ def _get_col_items(mapping):
+ 
+ 
+ def _calculate_col_width(col_items):
++    # Calculate the maximum length of variable names
+     max_name_length = max(len(str(s)) for s in col_items) if col_items else 0
+-    col_width = max(max_name_length, 7) + 6
++    
++    # Add extra space for units if present
++    extra_width = 0
++    for item in col_items:
++        if hasattr(item, 'variable') and hasattr(item.variable, 'attrs') and 'units' in item.variable.attrs:
++            # Add length of ", in units_value"
++            units_len = len(", in ") + len(str(item.variable.attrs['units']))
++            extra_width = max(extra_width, units_len)
++    
++    col_width = max(max_name_length, 7) + 6 + extra_width
+     return col_width
+ 
+ 
+@@ -495,8 +511,26 @@ def array_repr(arr):
+ def dataset_repr(ds):
+     summary = ["<xarray.{}>".format(type(ds).__name__)]
+ 
+-    col_width = _calculate_col_width(_get_col_items(ds.variables))
+-
++    # Calculate the maximum length needed for variable names with units
++    max_name_length = 0
++    
++    # Check coordinates
++    for name, var in ds.coords.items():
++        name_length = len(str(name))
++        if hasattr(var, 'attrs') and 'units' in var.attrs and var.attrs['units']:
++            name_length += len(", in ") + len(str(var.attrs['units']))
++        max_name_length = max(max_name_length, name_length)
++    
++    # Check data variables
++    for name, var in ds.data_vars.items():
++        name_length = len(str(name))
++        if hasattr(var, 'attrs') and 'units' in var.attrs and var.attrs['units']:
++            name_length += len(", in ") + len(str(var.attrs['units']))
++        max_name_length = max(max_name_length, name_length)
++    
++    # Add some padding
++    col_width = max_name_length + 6
++    
+     dims_start = pretty_print("Dimensions:", col_width)
+     summary.append("{}({})".format(dims_start, dim_summary(ds)))
+2025-05-14 14:15:52,292 - INFO - Eval script for pydata__xarray-4248 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pydata__xarray-4248/eval.sh; copying to container...
+2025-05-14 14:15:57,631 - INFO - Test runtime: 5.30 seconds
+2025-05-14 14:15:57,632 - INFO - Test output for pydata__xarray-4248 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pydata__xarray-4248/test_output.txt
+2025-05-14 14:15:57,670 - INFO - Git diff after:
+diff --git a/xarray/core/formatting.py b/xarray/core/formatting.py
+index 28eaae5f..db09d804 100644
+--- a/xarray/core/formatting.py
++++ b/xarray/core/formatting.py
+@@ -278,7 +278,13 @@ def summarize_variable(
+             raise TypeError(f"`max_width` value of `{max_width}` is not a valid int")
+         else:
+             max_width = max_width_options
+-    first_col = pretty_print(f"  {marker} {name} ", col_width)
++    
++    # Check if the variable has a units attribute
++    units_str = ""
++    if hasattr(var, 'attrs') and 'units' in var.attrs and var.attrs['units']:
++        units_str = f", in {var.attrs['units']}"
++    
++    first_col = pretty_print(f"  {marker} {name}{units_str} ", col_width)
+     if var.dims:
+         dims_str = "({}) ".format(", ".join(map(str, var.dims)))
+     else:
+@@ -357,8 +363,18 @@ def _get_col_items(mapping):
+ 
+ 
+ def _calculate_col_width(col_items):
++    # Calculate the maximum length of variable names
+     max_name_length = max(len(str(s)) for s in col_items) if col_items else 0
+-    col_width = max(max_name_length, 7) + 6
++    
++    # Add extra space for units if present
++    extra_width = 0
++    for item in col_items:
++        if hasattr(item, 'variable') and hasattr(item.variable, 'attrs') and 'units' in item.variable.attrs:
++            # Add length of ", in units_value"
++            units_len = len(", in ") + len(str(item.variable.attrs['units']))
++            extra_width = max(extra_width, units_len)
++    
++    col_width = max(max_name_length, 7) + 6 + extra_width
+     return col_width
+ 
+ 
+@@ -495,8 +511,26 @@ def array_repr(arr):
+ def dataset_repr(ds):
+     summary = ["<xarray.{}>".format(type(ds).__name__)]
+ 
+-    col_width = _calculate_col_width(_get_col_items(ds.variables))
+-
++    # Calculate the maximum length needed for variable names with units
++    max_name_length = 0
++    
++    # Check coordinates
++    for name, var in ds.coords.items():
++        name_length = len(str(name))
++        if hasattr(var, 'attrs') and 'units' in var.attrs and var.attrs['units']:
++            name_length += len(", in ") + len(str(var.attrs['units']))
++        max_name_length = max(max_name_length, name_length)
++    
++    # Check data variables
++    for name, var in ds.data_vars.items():
++        name_length = len(str(name))
++        if hasattr(var, 'attrs') and 'units' in var.attrs and var.attrs['units']:
++            name_length += len(", in ") + len(str(var.attrs['units']))
++        max_name_length = max(max_name_length, name_length)
++    
++    # Add some padding
++    col_width = max_name_length + 6
++    
+     dims_start = pretty_print("Dimensions:", col_width)
+     summary.append("{}({})".format(dims_start, dim_summary(ds)))
+2025-05-14 14:15:57,670 - INFO - Grading answer for pydata__xarray-4248...
+2025-05-14 14:15:57,670 - INFO - report: {'pydata__xarray-4248': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['xarray/tests/test_formatting.py::test_inline_variable_array_repr_custom_repr']}, 'PASS_TO_PASS': {'success': ['xarray/tests/test_formatting.py::TestFormatting::test_get_indexer_at_least_n_items', 'xarray/tests/test_formatting.py::TestFormatting::test_first_n_items', 'xarray/tests/test_formatting.py::TestFormatting::test_last_n_items', 'xarray/tests/test_formatting.py::TestFormatting::test_last_item', 'xarray/tests/test_formatting.py::TestFormatting::test_format_item', 'xarray/tests/test_formatting.py::TestFormatting::test_format_items', 'xarray/tests/test_formatting.py::TestFormatting::test_format_array_flat', 'xarray/tests/test_formatting.py::TestFormatting::test_pretty_print', 'xarray/tests/test_formatting.py::TestFormatting::test_maybe_truncate', 'xarray/tests/test_formatting.py::TestFormatting::test_format_timestamp_out_of_bounds', 'xarray/tests/test_formatting.py::TestFormatting::test_attribute_repr', 'xarray/tests/test_formatting.py::TestFormatting::test_diff_array_repr', 'xarray/tests/test_formatting.py::TestFormatting::test_diff_attrs_repr_with_array', 'xarray/tests/test_formatting.py::TestFormatting::test_diff_dataset_repr', 'xarray/tests/test_formatting.py::TestFormatting::test_array_repr', 'xarray/tests/test_formatting.py::test_set_numpy_options', 'xarray/tests/test_formatting.py::test_short_numpy_repr', 'xarray/tests/test_formatting.py::test_large_array_repr_length'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for pydata__xarray-4248: resolved: False
+2025-05-14 14:15:57,670 - INFO - Attempting to stop container sweb.eval.pydata__xarray-4248.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:16:12,799 - INFO - Attempting to remove container sweb.eval.pydata__xarray-4248.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:16:12,812 - INFO - Container sweb.eval.pydata__xarray-4248.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:16:12,812 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.pydata_1776_xarray-4248:latest...
+2025-05-14 14:16:12,821 - INFO - Image swebench/sweb.eval.x86_64.pydata_1776_xarray-4248:latest removed.

@@ -1,0 +1,89 @@
+2025-05-14 14:17:04,680 - INFO - Creating container for pytest-dev__pytest-7168...
+2025-05-14 14:17:04,761 - INFO - Container for pytest-dev__pytest-7168 created: 848aa7539de8aae363a93583616ff5363f831db93b64c2fcf50c26407c78277b
+2025-05-14 14:17:04,939 - INFO - Container for pytest-dev__pytest-7168 started: 848aa7539de8aae363a93583616ff5363f831db93b64c2fcf50c26407c78277b
+2025-05-14 14:17:04,939 - INFO - Intermediate patch for pytest-dev__pytest-7168 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pytest-dev__pytest-7168/patch.diff, now applying to container...
+2025-05-14 14:17:05,044 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:9: trailing whitespace.
+    
+/tmp/patch.diff:16: trailing whitespace.
+    
+/tmp/patch.diff:23: trailing whitespace.
+    
+/tmp/patch.diff:44: trailing whitespace.
+        
+/tmp/patch.diff:47: trailing whitespace.
+    
+Checking patch src/_pytest/_io/saferepr.py...
+Checking patch testing/io/test_saferepr_getattribute.py...
+Applied patch src/_pytest/_io/saferepr.py cleanly.
+Applied patch testing/io/test_saferepr_getattribute.py cleanly.
+warning: squelched 4 whitespace errors
+warning: 9 lines add whitespace errors.
+
+2025-05-14 14:17:05,579 - INFO - Git diff before:
+diff --git a/src/_pytest/_io/saferepr.py b/src/_pytest/_io/saferepr.py
+index 23af4d0bb..0d56b9145 100644
+--- a/src/_pytest/_io/saferepr.py
++++ b/src/_pytest/_io/saferepr.py
+@@ -19,8 +19,23 @@ def _format_repr_exception(exc: BaseException, obj: Any) -> str:
+         raise
+     except BaseException as exc:
+         exc_info = "unpresentable exception ({})".format(_try_repr_or_str(exc))
++    
++    try:
++        class_name = obj.__class__.__name__
++    except (KeyboardInterrupt, SystemExit):
++        raise
++    except BaseException:
++        class_name = "???"
++    
++    try:
++        obj_id = id(obj)
++    except (KeyboardInterrupt, SystemExit):
++        raise
++    except BaseException:
++        obj_id = 0
++    
+     return "<[{} raised in repr()] {} object at 0x{:x}>".format(
+-        exc_info, obj.__class__.__name__, id(obj)
++        exc_info, class_name, obj_id
+     )
+2025-05-14 14:17:05,579 - INFO - Eval script for pytest-dev__pytest-7168 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pytest-dev__pytest-7168/eval.sh; copying to container...
+2025-05-14 14:17:10,264 - INFO - Test runtime: 4.65 seconds
+2025-05-14 14:17:10,264 - INFO - Test output for pytest-dev__pytest-7168 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pytest-dev__pytest-7168/test_output.txt
+2025-05-14 14:17:10,302 - INFO - Git diff after:
+diff --git a/src/_pytest/_io/saferepr.py b/src/_pytest/_io/saferepr.py
+index 23af4d0bb..0d56b9145 100644
+--- a/src/_pytest/_io/saferepr.py
++++ b/src/_pytest/_io/saferepr.py
+@@ -19,8 +19,23 @@ def _format_repr_exception(exc: BaseException, obj: Any) -> str:
+         raise
+     except BaseException as exc:
+         exc_info = "unpresentable exception ({})".format(_try_repr_or_str(exc))
++    
++    try:
++        class_name = obj.__class__.__name__
++    except (KeyboardInterrupt, SystemExit):
++        raise
++    except BaseException:
++        class_name = "???"
++    
++    try:
++        obj_id = id(obj)
++    except (KeyboardInterrupt, SystemExit):
++        raise
++    except BaseException:
++        obj_id = 0
++    
+     return "<[{} raised in repr()] {} object at 0x{:x}>".format(
+-        exc_info, obj.__class__.__name__, id(obj)
++        exc_info, class_name, obj_id
+     )
+2025-05-14 14:17:10,302 - INFO - Grading answer for pytest-dev__pytest-7168...
+2025-05-14 14:17:10,302 - INFO - report: {'pytest-dev__pytest-7168': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': ['testing/io/test_saferepr.py::test_simple_repr', 'testing/io/test_saferepr.py::test_maxsize', 'testing/io/test_saferepr.py::test_maxsize_error_on_instance', 'testing/io/test_saferepr.py::test_exceptions', 'testing/io/test_saferepr.py::test_baseexception', 'testing/io/test_saferepr.py::test_buggy_builtin_repr', 'testing/io/test_saferepr.py::test_big_repr', 'testing/io/test_saferepr.py::test_repr_on_newstyle', 'testing/io/test_saferepr.py::test_unicode', 'testing/io/test_saferepr.py::test_pformat_dispatch'], 'failure': ['testing/io/test_saferepr.py::test_broken_getattribute']}, 'PASS_TO_PASS': {'success': [], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for pytest-dev__pytest-7168: resolved: False
+2025-05-14 14:17:10,302 - INFO - Attempting to stop container sweb.eval.pytest-dev__pytest-7168.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:17:25,450 - INFO - Attempting to remove container sweb.eval.pytest-dev__pytest-7168.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:17:25,479 - INFO - Container sweb.eval.pytest-dev__pytest-7168.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:17:25,480 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-7168:latest...
+2025-05-14 14:17:25,491 - INFO - Image swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-7168:latest removed.

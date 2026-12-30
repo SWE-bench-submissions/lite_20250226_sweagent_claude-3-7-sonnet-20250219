@@ -1,0 +1,126 @@
+2025-05-14 13:56:55,737 - INFO - Creating container for django__django-11049...
+2025-05-14 13:56:55,817 - INFO - Container for django__django-11049 created: 00795d58d6e1e112a3feaa8d42a958c7413299071cadc52e072c69c17c8cb7df
+2025-05-14 13:56:56,051 - INFO - Container for django__django-11049 started: 00795d58d6e1e112a3feaa8d42a958c7413299071cadc52e072c69c17c8cb7df
+2025-05-14 13:56:56,051 - INFO - Intermediate patch for django__django-11049 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-11049/patch.diff, now applying to container...
+2025-05-14 13:56:56,195 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:13: trailing whitespace.
+    
+/tmp/patch.diff:34: trailing whitespace.
+    
+Checking patch django/db/models/fields/__init__.py...
+Checking patch django/forms/fields.py...
+Checking patch tests/model_fields/test_durationfield.py...
+Applied patch django/db/models/fields/__init__.py cleanly.
+Applied patch django/forms/fields.py cleanly.
+Applied patch tests/model_fields/test_durationfield.py cleanly.
+warning: 2 lines add whitespace errors.
+
+2025-05-14 13:57:01,651 - INFO - Git diff before:
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index f32ce64629..c37e4b559d 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -1587,9 +1587,15 @@ class DurationField(Field):
+     empty_strings_allowed = False
+     default_error_messages = {
+         'invalid': _("'%(value)s' value has an invalid format. It must be in "
+-                     "[DD] [HH:[MM:]]ss[.uuuuuu] format.")
++                     "[DD] [[HH:]MM:]ss[.uuuuuu] format.")
+     }
+     description = _("Duration")
++    
++    def __init__(self, *args, **kwargs):
++        if 'help_text' not in kwargs:
++            kwargs['help_text'] = _("Enter a duration in the format: [DD] [[HH:]MM:]ss[.uuuuuu] "
++                                   "(e.g. \"1 02:01:00\" for 1 day, 2 hours, 1 minute)")
++        super().__init__(*args, **kwargs)
+ 
+     def get_internal_type(self):
+         return "DurationField"
+diff --git a/django/forms/fields.py b/django/forms/fields.py
+index a977256525..8acf1b6026 100644
+--- a/django/forms/fields.py
++++ b/django/forms/fields.py
+@@ -468,9 +468,15 @@ class DateTimeField(BaseTemporalField):
+ 
+ class DurationField(Field):
+     default_error_messages = {
+-        'invalid': _('Enter a valid duration.'),
++        'invalid': _('Enter a valid duration in the format [DD] [[HH:]MM:]ss[.uuuuuu].'),
+         'overflow': _('The number of days must be between {min_days} and {max_days}.')
+     }
++    
++    def __init__(self, **kwargs):
++        if 'help_text' not in kwargs:
++            kwargs['help_text'] = _("Enter a duration in the format: [DD] [[HH:]MM:]ss[.uuuuuu] "
++                                   "(e.g. \"1 02:01:00\" for 1 day, 2 hours, 1 minute)")
++        super().__init__(**kwargs)
+ 
+     def prepare_value(self, value):
+         if isinstance(value, datetime.timedelta):
+diff --git a/tests/model_fields/test_durationfield.py b/tests/model_fields/test_durationfield.py
+index b73994f86a..f1c82ab8bd 100644
+--- a/tests/model_fields/test_durationfield.py
++++ b/tests/model_fields/test_durationfield.py
+@@ -75,7 +75,7 @@ class TestValidation(SimpleTestCase):
+         self.assertEqual(
+             cm.exception.message % cm.exception.params,
+             "'not a datetime' value has an invalid format. "
+-            "It must be in [DD] [HH:[MM:]]ss[.uuuuuu] format."
++            "It must be in [DD] [[HH:]MM:]ss[.uuuuuu] format."
+         )
+2025-05-14 13:57:01,652 - INFO - Eval script for django__django-11049 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-11049/eval.sh; copying to container...
+2025-05-14 13:57:12,315 - INFO - Test runtime: 10.61 seconds
+2025-05-14 13:57:12,315 - INFO - Test output for django__django-11049 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-11049/test_output.txt
+2025-05-14 13:57:12,361 - INFO - Git diff after:
+diff --git a/django/db/models/fields/__init__.py b/django/db/models/fields/__init__.py
+index f32ce64629..c37e4b559d 100644
+--- a/django/db/models/fields/__init__.py
++++ b/django/db/models/fields/__init__.py
+@@ -1587,9 +1587,15 @@ class DurationField(Field):
+     empty_strings_allowed = False
+     default_error_messages = {
+         'invalid': _("'%(value)s' value has an invalid format. It must be in "
+-                     "[DD] [HH:[MM:]]ss[.uuuuuu] format.")
++                     "[DD] [[HH:]MM:]ss[.uuuuuu] format.")
+     }
+     description = _("Duration")
++    
++    def __init__(self, *args, **kwargs):
++        if 'help_text' not in kwargs:
++            kwargs['help_text'] = _("Enter a duration in the format: [DD] [[HH:]MM:]ss[.uuuuuu] "
++                                   "(e.g. \"1 02:01:00\" for 1 day, 2 hours, 1 minute)")
++        super().__init__(*args, **kwargs)
+ 
+     def get_internal_type(self):
+         return "DurationField"
+diff --git a/django/forms/fields.py b/django/forms/fields.py
+index a977256525..8acf1b6026 100644
+--- a/django/forms/fields.py
++++ b/django/forms/fields.py
+@@ -468,9 +468,15 @@ class DateTimeField(BaseTemporalField):
+ 
+ class DurationField(Field):
+     default_error_messages = {
+-        'invalid': _('Enter a valid duration.'),
++        'invalid': _('Enter a valid duration in the format [DD] [[HH:]MM:]ss[.uuuuuu].'),
+         'overflow': _('The number of days must be between {min_days} and {max_days}.')
+     }
++    
++    def __init__(self, **kwargs):
++        if 'help_text' not in kwargs:
++            kwargs['help_text'] = _("Enter a duration in the format: [DD] [[HH:]MM:]ss[.uuuuuu] "
++                                   "(e.g. \"1 02:01:00\" for 1 day, 2 hours, 1 minute)")
++        super().__init__(**kwargs)
+ 
+     def prepare_value(self, value):
+         if isinstance(value, datetime.timedelta):
+2025-05-14 13:57:12,361 - INFO - Git diff changed after running eval script
+2025-05-14 13:57:12,361 - INFO - Grading answer for django__django-11049...
+2025-05-14 13:57:12,361 - INFO - report: {'django__django-11049': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_invalid_string (model_fields.test_durationfield.TestValidation)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_dumping (model_fields.test_durationfield.TestSerialization)', 'test_loading (model_fields.test_durationfield.TestSerialization)', 'test_formfield (model_fields.test_durationfield.TestFormField)', 'test_exact (model_fields.test_durationfield.TestQuerying)', 'test_gt (model_fields.test_durationfield.TestQuerying)', 'test_create_empty (model_fields.test_durationfield.TestSaveLoad)', 'test_fractional_seconds (model_fields.test_durationfield.TestSaveLoad)', 'test_simple_roundtrip (model_fields.test_durationfield.TestSaveLoad)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-11049: resolved: True
+2025-05-14 13:57:12,362 - INFO - Attempting to stop container sweb.eval.django__django-11049.250226_0523_ebony_loon_eval_250514...
+2025-05-14 13:57:27,582 - INFO - Attempting to remove container sweb.eval.django__django-11049.250226_0523_ebony_loon_eval_250514...
+2025-05-14 13:57:27,607 - INFO - Container sweb.eval.django__django-11049.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 13:57:27,608 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.django_1776_django-11049:latest...
+2025-05-14 13:57:27,624 - INFO - Image swebench/sweb.eval.x86_64.django_1776_django-11049:latest removed.

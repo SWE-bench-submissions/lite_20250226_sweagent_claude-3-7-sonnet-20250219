@@ -1,0 +1,162 @@
+2025-05-14 14:16:13,605 - INFO - Creating container for pylint-dev__pylint-7228...
+2025-05-14 14:16:13,638 - INFO - Container for pylint-dev__pylint-7228 created: 2340890a90be7645c040605c0120af8ec1ff4dd3b08835f7809d5d693bcac9c3
+2025-05-14 14:16:13,779 - INFO - Container for pylint-dev__pylint-7228 started: 2340890a90be7645c040605c0120af8ec1ff4dd3b08835f7809d5d693bcac9c3
+2025-05-14 14:16:13,780 - INFO - Intermediate patch for pylint-dev__pylint-7228 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pylint-dev__pylint-7228/patch.diff, now applying to container...
+2025-05-14 14:16:13,876 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:35: trailing whitespace.
+    
+Checking patch pylint/config/argument.py...
+Applied patch pylint/config/argument.py cleanly.
+warning: 1 line adds whitespace errors.
+
+2025-05-14 14:16:16,005 - INFO - Git diff before:
+diff --git a/pylint/config/argument.py b/pylint/config/argument.py
+index 3c2951517..e5412a7fe 100644
+--- a/pylint/config/argument.py
++++ b/pylint/config/argument.py
+@@ -103,7 +103,7 @@ def _regexp_csv_transfomer(value: str) -> Sequence[Pattern[str]]:
+     """Transforms a comma separated list of regular expressions."""
+     patterns: list[Pattern[str]] = []
+     for pattern in _csv_transformer(value):
+-        patterns.append(re.compile(pattern))
++        patterns.append(_safe_re_compile(pattern))
+     return patterns
+ 
+ 
+@@ -111,16 +111,40 @@ def _regexp_paths_csv_transfomer(value: str) -> Sequence[Pattern[str]]:
+     """Transforms a comma separated list of regular expressions paths."""
+     patterns: list[Pattern[str]] = []
+     for pattern in _csv_transformer(value):
+-        patterns.append(
+-            re.compile(
+-                str(pathlib.PureWindowsPath(pattern)).replace("\\", "\\\\")
+-                + "|"
+-                + pathlib.PureWindowsPath(pattern).as_posix()
+-            )
++        combined_pattern = (
++            str(pathlib.PureWindowsPath(pattern)).replace("\\", "\\\\")
++            + "|"
++            + pathlib.PureWindowsPath(pattern).as_posix()
+         )
++        patterns.append(_safe_re_compile(combined_pattern))
+     return patterns
+ 
+ 
++def _safe_re_compile(pattern: str) -> Pattern[str]:
++    """Safely compile a regular expression pattern.
++    
++    This function handles Unicode property escapes like \p{Han} which are not
++    supported by the standard re module. If compilation fails, it falls back
++    to a simpler pattern that removes the \p{} escapes.
++    """
++    try:
++        return re.compile(pattern)
++    except re.error as e:
++        error_msg = str(e)
++        # Check if the error is related to \p{} Unicode property escapes
++        if r"\p" in pattern and "bad escape \\p" in error_msg and "position" in error_msg:
++            # Remove or replace the \p{Han} with a simpler pattern
++            # This is a simple fallback that removes the Unicode property
++            # For a proper solution, the 'regex' module would be needed
++            simplified_pattern = re.sub(r'\\p\{[^}]+\}', '', pattern)
++            try:
++                return re.compile(simplified_pattern)
++            except re.error:
++                # If the simplified pattern still doesn't work, raise the original error
++                raise e
++        # If it's another type of regex error, raise it
++        raise
++
+ _TYPE_TRANSFORMERS: dict[str, Callable[[str], _ArgumentTypes]] = {
+     "choice": str,
+     "csv": _csv_transformer,
+@@ -130,7 +154,7 @@ _TYPE_TRANSFORMERS: dict[str, Callable[[str], _ArgumentTypes]] = {
+     "non_empty_string": _non_empty_string_transformer,
+     "path": _path_transformer,
+     "py_version": _py_version_transformer,
+-    "regexp": re.compile,
++    "regexp": _safe_re_compile,
+     "regexp_csv": _regexp_csv_transfomer,
+     "regexp_paths_csv": _regexp_paths_csv_transfomer,
+     "string": pylint_utils._unquote,
+2025-05-14 14:16:16,005 - INFO - Eval script for pylint-dev__pylint-7228 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pylint-dev__pylint-7228/eval.sh; copying to container...
+2025-05-14 14:16:22,160 - INFO - Test runtime: 6.12 seconds
+2025-05-14 14:16:22,160 - INFO - Test output for pylint-dev__pylint-7228 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/pylint-dev__pylint-7228/test_output.txt
+2025-05-14 14:16:22,198 - INFO - Git diff after:
+diff --git a/pylint/config/argument.py b/pylint/config/argument.py
+index 3c2951517..e5412a7fe 100644
+--- a/pylint/config/argument.py
++++ b/pylint/config/argument.py
+@@ -103,7 +103,7 @@ def _regexp_csv_transfomer(value: str) -> Sequence[Pattern[str]]:
+     """Transforms a comma separated list of regular expressions."""
+     patterns: list[Pattern[str]] = []
+     for pattern in _csv_transformer(value):
+-        patterns.append(re.compile(pattern))
++        patterns.append(_safe_re_compile(pattern))
+     return patterns
+ 
+ 
+@@ -111,16 +111,40 @@ def _regexp_paths_csv_transfomer(value: str) -> Sequence[Pattern[str]]:
+     """Transforms a comma separated list of regular expressions paths."""
+     patterns: list[Pattern[str]] = []
+     for pattern in _csv_transformer(value):
+-        patterns.append(
+-            re.compile(
+-                str(pathlib.PureWindowsPath(pattern)).replace("\\", "\\\\")
+-                + "|"
+-                + pathlib.PureWindowsPath(pattern).as_posix()
+-            )
++        combined_pattern = (
++            str(pathlib.PureWindowsPath(pattern)).replace("\\", "\\\\")
++            + "|"
++            + pathlib.PureWindowsPath(pattern).as_posix()
+         )
++        patterns.append(_safe_re_compile(combined_pattern))
+     return patterns
+ 
+ 
++def _safe_re_compile(pattern: str) -> Pattern[str]:
++    """Safely compile a regular expression pattern.
++    
++    This function handles Unicode property escapes like \p{Han} which are not
++    supported by the standard re module. If compilation fails, it falls back
++    to a simpler pattern that removes the \p{} escapes.
++    """
++    try:
++        return re.compile(pattern)
++    except re.error as e:
++        error_msg = str(e)
++        # Check if the error is related to \p{} Unicode property escapes
++        if r"\p" in pattern and "bad escape \\p" in error_msg and "position" in error_msg:
++            # Remove or replace the \p{Han} with a simpler pattern
++            # This is a simple fallback that removes the Unicode property
++            # For a proper solution, the 'regex' module would be needed
++            simplified_pattern = re.sub(r'\\p\{[^}]+\}', '', pattern)
++            try:
++                return re.compile(simplified_pattern)
++            except re.error:
++                # If the simplified pattern still doesn't work, raise the original error
++                raise e
++        # If it's another type of regex error, raise it
++        raise
++
+ _TYPE_TRANSFORMERS: dict[str, Callable[[str], _ArgumentTypes]] = {
+     "choice": str,
+     "csv": _csv_transformer,
+@@ -130,7 +154,7 @@ _TYPE_TRANSFORMERS: dict[str, Callable[[str], _ArgumentTypes]] = {
+     "non_empty_string": _non_empty_string_transformer,
+     "path": _path_transformer,
+     "py_version": _py_version_transformer,
+-    "regexp": re.compile,
++    "regexp": _safe_re_compile,
+     "regexp_csv": _regexp_csv_transfomer,
+     "regexp_paths_csv": _regexp_paths_csv_transfomer,
+     "string": pylint_utils._unquote,
+2025-05-14 14:16:22,199 - INFO - Grading answer for pylint-dev__pylint-7228...
+2025-05-14 14:16:22,200 - INFO - report: {'pylint-dev__pylint-7228': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': [], 'failure': ['tests/config/test_config.py::test_regex_error', 'tests/config/test_config.py::test_csv_regex_error']}, 'PASS_TO_PASS': {'success': ['tests/config/test_config.py::test_can_read_toml_env_variable', 'tests/config/test_config.py::test_unknown_message_id', 'tests/config/test_config.py::test_unknown_option_name', 'tests/config/test_config.py::test_unknown_short_option_name', 'tests/config/test_config.py::test_unknown_confidence', 'tests/config/test_config.py::test_empty_confidence', 'tests/config/test_config.py::test_unknown_yes_no', 'tests/config/test_config.py::test_unknown_py_version', 'tests/config/test_config.py::test_short_verbose', 'tests/config/test_config.py::test_argument_separator'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for pylint-dev__pylint-7228: resolved: False
+2025-05-14 14:16:22,200 - INFO - Attempting to stop container sweb.eval.pylint-dev__pylint-7228.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:16:37,395 - INFO - Attempting to remove container sweb.eval.pylint-dev__pylint-7228.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:16:37,413 - INFO - Container sweb.eval.pylint-dev__pylint-7228.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 14:16:37,413 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-7228:latest...
+2025-05-14 14:16:37,423 - INFO - Image swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-7228:latest removed.

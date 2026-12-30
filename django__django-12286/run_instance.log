@@ -1,0 +1,76 @@
+2025-05-14 13:58:55,542 - INFO - Creating container for django__django-12286...
+2025-05-14 13:58:55,593 - INFO - Container for django__django-12286 created: 8621f937970562c7fbd3022343915e398bb7736bfd9f00245af2876d81e0212e
+2025-05-14 13:58:55,749 - INFO - Container for django__django-12286 started: 8621f937970562c7fbd3022343915e398bb7736bfd9f00245af2876d81e0212e
+2025-05-14 13:58:55,749 - INFO - Intermediate patch for django__django-12286 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-12286/patch.diff, now applying to container...
+2025-05-14 13:58:55,857 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:12: trailing whitespace.
+    
+/tmp/patch.diff:16: trailing whitespace.
+    
+/tmp/patch.diff:22: trailing whitespace.
+    
+Checking patch django/core/checks/translation.py...
+Applied patch django/core/checks/translation.py cleanly.
+warning: 3 lines add whitespace errors.
+
+2025-05-14 13:59:03,328 - INFO - Git diff before:
+diff --git a/django/core/checks/translation.py b/django/core/checks/translation.py
+index 138ed07ff8..f25b9d0bde 100644
+--- a/django/core/checks/translation.py
++++ b/django/core/checks/translation.py
+@@ -56,6 +56,16 @@ def check_setting_languages_bidi(app_configs, **kwargs):
+ def check_language_settings_consistent(app_configs, **kwargs):
+     """Error if language settings are not consistent with each other."""
+     available_tags = {i for i, _ in settings.LANGUAGES} | {'en-us'}
+-    if settings.LANGUAGE_CODE not in available_tags:
+-        return [E004]
+-    return []
++    
++    # Check if LANGUAGE_CODE is directly in available_tags
++    if settings.LANGUAGE_CODE in available_tags:
++        return []
++    
++    # If not, check if the base language is available
++    # For example, if LANGUAGE_CODE is 'de-at' and 'de' is available, it's valid
++    base_language = settings.LANGUAGE_CODE.split('-')[0]
++    if base_language in available_tags:
++        return []
++    
++    # If neither the exact language nor the base language is available, raise the error
++    return [E004]
+2025-05-14 13:59:03,328 - INFO - Eval script for django__django-12286 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-12286/eval.sh; copying to container...
+2025-05-14 13:59:15,657 - INFO - Test runtime: 12.29 seconds
+2025-05-14 13:59:15,659 - INFO - Test output for django__django-12286 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-12286/test_output.txt
+2025-05-14 13:59:15,708 - INFO - Git diff after:
+diff --git a/django/core/checks/translation.py b/django/core/checks/translation.py
+index 138ed07ff8..f25b9d0bde 100644
+--- a/django/core/checks/translation.py
++++ b/django/core/checks/translation.py
+@@ -56,6 +56,16 @@ def check_setting_languages_bidi(app_configs, **kwargs):
+ def check_language_settings_consistent(app_configs, **kwargs):
+     """Error if language settings are not consistent with each other."""
+     available_tags = {i for i, _ in settings.LANGUAGES} | {'en-us'}
+-    if settings.LANGUAGE_CODE not in available_tags:
+-        return [E004]
+-    return []
++    
++    # Check if LANGUAGE_CODE is directly in available_tags
++    if settings.LANGUAGE_CODE in available_tags:
++        return []
++    
++    # If not, check if the base language is available
++    # For example, if LANGUAGE_CODE is 'de-at' and 'de' is available, it's valid
++    base_language = settings.LANGUAGE_CODE.split('-')[0]
++    if base_language in available_tags:
++        return []
++    
++    # If neither the exact language nor the base language is available, raise the error
++    return [E004]
+2025-05-14 13:59:15,709 - INFO - Grading answer for django__django-12286...
+2025-05-14 13:59:15,709 - INFO - report: {'django__django-12286': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': True, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_valid_variant_consistent_language_settings (check_framework.test_translation.TranslationCheckTests)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_inconsistent_language_settings (check_framework.test_translation.TranslationCheckTests)', 'test_invalid_language_code (check_framework.test_translation.TranslationCheckTests)', 'test_invalid_languages (check_framework.test_translation.TranslationCheckTests)', 'test_invalid_languages_bidi (check_framework.test_translation.TranslationCheckTests)', 'test_valid_language_code (check_framework.test_translation.TranslationCheckTests)', 'test_valid_languages (check_framework.test_translation.TranslationCheckTests)', 'test_valid_languages_bidi (check_framework.test_translation.TranslationCheckTests)'], 'failure': []}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-12286: resolved: True
+2025-05-14 13:59:15,709 - INFO - Attempting to stop container sweb.eval.django__django-12286.250226_0523_ebony_loon_eval_250514...
+2025-05-14 13:59:30,881 - INFO - Attempting to remove container sweb.eval.django__django-12286.250226_0523_ebony_loon_eval_250514...
+2025-05-14 13:59:30,932 - INFO - Container sweb.eval.django__django-12286.250226_0523_ebony_loon_eval_250514 removed.
+2025-05-14 13:59:30,932 - INFO - Attempting to remove image swebench/sweb.eval.x86_64.django_1776_django-12286:latest...
+2025-05-14 13:59:30,943 - INFO - Image swebench/sweb.eval.x86_64.django_1776_django-12286:latest removed.

@@ -1,0 +1,52 @@
+2025-05-14 14:01:47,312 - INFO - Creating container for django__django-13925...
+2025-05-14 14:01:47,367 - INFO - Container for django__django-13925 created: b16c4c12370dedf7d67d80275fe7f4767a4b3307ef5715911442fc88aba98e06
+2025-05-14 14:01:47,532 - INFO - Container for django__django-13925 started: b16c4c12370dedf7d67d80275fe7f4767a4b3307ef5715911442fc88aba98e06
+2025-05-14 14:01:47,532 - INFO - Intermediate patch for django__django-13925 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-13925/patch.diff, now applying to container...
+2025-05-14 14:01:47,640 - INFO - >>>>> Applied Patch:
+/tmp/patch.diff:12: trailing whitespace.
+            
+Checking patch django/db/models/base.py...
+Applied patch django/db/models/base.py cleanly.
+warning: 1 line adds whitespace errors.
+
+2025-05-14 14:02:05,023 - INFO - Git diff before:
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index 4038859cfa..57b5eafe1a 100644
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -1297,6 +1297,10 @@ class Model(metaclass=ModelBase):
+ 
+     @classmethod
+     def _check_default_pk(cls):
++        # Skip the check if the model inherits its primary key from a parent model
++        if cls._meta.parents and any(parent_link.primary_key for parent_link in cls._meta.parents.values()):
++            return []
++            
+         if (
+             cls._meta.pk.auto_created and
+             not settings.is_overridden('DEFAULT_AUTO_FIELD') and
+2025-05-14 14:02:05,023 - INFO - Eval script for django__django-13925 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-13925/eval.sh; copying to container...
+2025-05-14 14:02:08,840 - INFO - Test runtime: 3.78 seconds
+2025-05-14 14:02:08,840 - INFO - Test output for django__django-13925 written to logs/run_evaluation/250226_0523_ebony_loon_eval_250514/250225_anthropic_filemap_simple_review__claude-3-7-sonnet-20250219__t-0.00__p-1.00__c-2.00___swe_bench_lite_test/django__django-13925/test_output.txt
+2025-05-14 14:02:08,897 - INFO - Git diff after:
+diff --git a/django/db/models/base.py b/django/db/models/base.py
+index 4038859cfa..57b5eafe1a 100644
+--- a/django/db/models/base.py
++++ b/django/db/models/base.py
+@@ -1297,6 +1297,10 @@ class Model(metaclass=ModelBase):
+ 
+     @classmethod
+     def _check_default_pk(cls):
++        # Skip the check if the model inherits its primary key from a parent model
++        if cls._meta.parents and any(parent_link.primary_key for parent_link in cls._meta.parents.values()):
++            return []
++            
+         if (
+             cls._meta.pk.auto_created and
+             not settings.is_overridden('DEFAULT_AUTO_FIELD') and
+2025-05-14 14:02:08,897 - INFO - Grading answer for django__django-13925...
+2025-05-14 14:02:08,897 - INFO - report: {'django__django-13925': {'patch_is_None': False, 'patch_exists': True, 'patch_successfully_applied': True, 'resolved': False, 'tests_status': {'FAIL_TO_PASS': {'success': ['test_auto_created_inherited_pk (check_framework.test_model_checks.ModelDefaultAutoFieldTests)', 'test_explicit_inherited_pk (check_framework.test_model_checks.ModelDefaultAutoFieldTests)'], 'failure': []}, 'PASS_TO_PASS': {'success': ['test_app_default_auto_field (check_framework.test_model_checks.ModelDefaultAutoFieldTests)', 'test_auto_created_inherited_parent_link (check_framework.test_model_checks.ModelDefaultAutoFieldTests)', 'test_auto_created_pk (check_framework.test_model_checks.ModelDefaultAutoFieldTests)', 'test_default_auto_field_setting (check_framework.test_model_checks.ModelDefaultAutoFieldTests)', 'test_explicit_inherited_parent_link (check_framework.test_model_checks.ModelDefaultAutoFieldTests)', 'test_explicit_pk (check_framework.test_model_checks.ModelDefaultAutoFieldTests)', 'test_collision_abstract_model (check_framework.test_model_checks.IndexNameTests)', 'test_collision_across_apps (check_framework.test_model_checks.IndexNameTests)', 'test_collision_in_different_models (check_framework.test_model_checks.IndexNameTests)', 'test_collision_in_same_model (check_framework.test_model_checks.IndexNameTests)', 'test_no_collision_abstract_model_interpolation (check_framework.test_model_checks.IndexNameTests)', 'test_no_collision_across_apps_interpolation (check_framework.test_model_checks.IndexNameTests)', 'test_collision_abstract_model (check_framework.test_model_checks.ConstraintNameTests)', 'test_collision_across_apps (check_framework.test_model_checks.ConstraintNameTests)', 'test_collision_in_different_models (check_framework.test_model_checks.ConstraintNameTests)', 'test_collision_in_same_model (check_framework.test_model_checks.ConstraintNameTests)', 'test_no_collision_abstract_model_interpolation (check_framework.test_model_checks.ConstraintNameTests)', 'test_no_collision_across_apps_interpolation (check_framework.test_model_checks.ConstraintNameTests)', 'test_collision_across_apps (check_framework.test_model_checks.DuplicateDBTableTests)', 'test_collision_across_apps_database_routers_installed (check_framework.test_model_checks.DuplicateDBTableTests)', 'test_collision_in_same_app (check_framework.test_model_checks.DuplicateDBTableTests)', 'test_collision_in_same_app_database_routers_installed (check_framework.test_model_checks.DuplicateDBTableTests)', 'test_no_collision_for_unmanaged_models (check_framework.test_model_checks.DuplicateDBTableTests)'], 'failure': ['test_no_collision_for_proxy_models (check_framework.test_model_checks.DuplicateDBTableTests)']}, 'FAIL_TO_FAIL': {'success': [], 'failure': []}, 'PASS_TO_FAIL': {'success': [], 'failure': []}}}}
+Result for django__django-13925: resolved: False
+2025-05-14 14:02:08,898 - INFO - Attempting to stop container sweb.eval.django__django-13925.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:02:24,061 - INFO - Attempting to remove container sweb.eval.django__django-13925.250226_0523_ebony_loon_eval_250514...
+2025-05-14 14:02:24,085 - INFO - Container sweb.eval.django__django-13925.250226_0523_ebony_loon_eval_250514 removed.
