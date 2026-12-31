@@ -1,0 +1,2 @@
+path	original_bytes	note
+sphinx-doc__sphinx-8627/sphinx-doc__sphinx-8627.traj	998885738	The agent created a virtualenv (venv/) inside the repo, so every step's state.diff carried ~33 MB of venv files. Those venv/ hunks were removed from each state.diff and from info.submission (now 8.5 MB). Steps, messages and the real code changes are unchanged; the unmodified submission is in patch.diff and sphinx-doc__sphinx-8627.pred.
